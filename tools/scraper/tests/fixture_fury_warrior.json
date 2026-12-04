@@ -1,0 +1,789 @@
+{
+ "componentChunkName": "component---src-templates-bis-lists-classicplus-js",
+ "path": "/warcraftforever/bis-list/fury-warrior/",
+ "result": {
+  "pageContext": {
+   "spec": "fury-warrior",
+   "bisList": {
+    "class": "warrior",
+    "spec": "fury",
+    "pre-raid": {
+     "gear": {
+      "head": [
+       {
+        "id": 12640,
+        "name": "Lionheart Helm",
+        "alternative": false
+       },
+       {
+        "id": 20521,
+        "name": "Fury Visor",
+        "alternative": true,
+        "delta": -1.5
+       },
+       {
+        "id": 12587,
+        "name": "Eye of Rend",
+        "alternative": true,
+        "delta": -2
+       },
+       {
+        "id": 284086,
+        "name": "Scarlet Executioner's Guise",
+        "alternative": true,
+        "delta": -2
+       }
+      ],
+      "finger 1": [
+       {
+        "id": 19325,
+        "name": "Don Julio's Band",
+        "alternative": false
+       },
+       {
+        "id": 12548,
+        "name": "Magni's Will",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 19510,
+        "name": "Legionnaire's Band",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 13098,
+        "name": "Painweaver Band",
+        "alternative": true,
+        "delta": 0
+       }
+      ],
+      "finger 2": [
+       {
+        "id": 260219,
+        "name": "Engraved Band",
+        "alternative": false
+       },
+       {
+        "id": 12548,
+        "name": "Magni's Will",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 19510,
+        "name": "Legionnaire's Band",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 13098,
+        "name": "Painweaver Band",
+        "alternative": true,
+        "delta": 0
+       }
+      ],
+      "weapon": [
+       {
+        "id": 22384,
+        "name": "Persuader",
+        "alternative": false
+       },
+       {
+        "id": 272600,
+        "name": "Premier High Warlord's Bludgeon",
+        "alternative": true,
+        "delta": 1.5
+       },
+       {
+        "id": 11684,
+        "name": "Ironfoe",
+        "alternative": true,
+        "delta": -0.5
+       },
+       {
+        "id": 1728,
+        "name": "Teebu's Blazing Longsword",
+        "alternative": true,
+        "delta": -2
+       }
+      ]
+     },
+     "enchants": {
+      "head": {
+       "id": 22840,
+       "name": "Arcanum of Rapidity"
+      },
+      "weapon": {
+       "id": 20034,
+       "name": "Enchant Weapon - Crusader"
+      }
+     }
+    },
+    "pre-raid-realistic": {
+     "gear": {
+      "head": [
+       {
+        "id": 20521,
+        "name": "Fury Visor",
+        "alternative": false
+       },
+       {
+        "id": 284086,
+        "name": "Scarlet Executioner's Guise",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 12587,
+        "name": "Eye of Rend",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 13404,
+        "name": "Mask of the Unforgiven",
+        "alternative": true,
+        "delta": -0.5
+       }
+      ],
+      "finger 1": [
+       {
+        "id": 272408,
+        "name": "Cutthroat's Signet",
+        "alternative": false
+       },
+       {
+        "id": 12548,
+        "name": "Magni's Will",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 19510,
+        "name": "Legionnaire's Band",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 13098,
+        "name": "Painweaver Band",
+        "alternative": true,
+        "delta": 0
+       }
+      ],
+      "finger 2": [
+       {
+        "id": 260219,
+        "name": "Engraved Band",
+        "alternative": false
+       },
+       {
+        "id": 12548,
+        "name": "Magni's Will",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 19510,
+        "name": "Legionnaire's Band",
+        "alternative": true,
+        "delta": 0
+       },
+       {
+        "id": 13098,
+        "name": "Painweaver Band",
+        "alternative": true,
+        "delta": 0
+       }
+      ],
+      "weapon": [
+       {
+        "id": 19104,
+        "name": "Stormstrike Hammer",
+        "alternative": false
+       },
+       {
+        "id": 272091,
+        "name": "Darkspear Skirmisher's Bludgeon",
+        "alternative": true,
+        "delta": -1
+       },
+       {
+        "id": 271936,
+        "name": "Guerrilla's Jagged Mace",
+        "alternative": true,
+        "delta": -1
+       },
+       {
+        "id": 12940,
+        "name": "Dal'Rend's Sacred Charge",
+        "alternative": true,
+        "delta": -1
+       }
+      ]
+     },
+     "enchants": {
+      "head": {
+       "id": 22840,
+       "name": "Arcanum of Rapidity"
+      },
+      "weapon": {
+       "id": 20034,
+       "name": "Enchant Weapon - Crusader"
+      }
+     }
+    },
+    "simmed": true,
+    "pinned": [],
+    "realisticPinned": []
+   },
+   "gearData": [
+    {
+     "id": 12640,
+     "name": "Lionheart Helm",
+     "rarity": "epic",
+     "bind": "boe",
+     "slot": "head",
+     "type": "plate",
+     "ilvl": 61,
+     "icon": "inv_helmet_36",
+     "source": "Blacksmithing",
+     "source_type": "Crafted",
+     "special_stats": {
+      "armor": 565
+     },
+     "primary_stats": {
+      "strength": 18
+     },
+     "secondary_stats": {
+      "crit": 2,
+      "hit": 2
+     },
+     "other_stats": {
+      "min_level": 56
+     }
+    },
+    {
+     "id": 20521,
+     "name": "Fury Visor",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "head",
+     "type": "plate",
+     "ilvl": 52,
+     "icon": "inv_helmet_01",
+     "source": "Voodoo Feathers",
+     "source_type": "Quest",
+     "special_stats": {
+      "armor": 445
+     },
+     "primary_stats": {
+      "strength": 18,
+      "spirit": 9
+     },
+     "secondary_stats": {
+      "crit": 1,
+      "hit": 1
+     },
+     "other_stats": {
+      "quest_level": 50,
+      "classes": [
+       "Warrior"
+      ]
+     }
+    },
+    {
+     "id": 12587,
+     "name": "Eye of Rend",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "head",
+     "type": "leather",
+     "ilvl": 63,
+     "icon": "inv_helmet_46",
+     "source": "Warchief Rend Blackhand",
+     "source_type": "Blackrock Spire: Upper",
+     "special_stats": {
+      "armor": 143
+     },
+     "primary_stats": {
+      "strength": 15,
+      "stamina": 17
+     },
+     "secondary_stats": {
+      "crit": 1.5,
+      "hit": 0.5
+     },
+     "other_stats": {
+      "min_level": 58
+     }
+    },
+    {
+     "id": 284086,
+     "name": "Scarlet Executioner's Guise",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "head",
+     "type": "leather",
+     "ilvl": 62,
+     "icon": "inv_helmet_41",
+     "source": "Scarlet Executioner",
+     "source_type": "Western Plaguelands (Rare Spawn)",
+     "special_stats": {
+      "armor": 141
+     },
+     "primary_stats": {
+      "strength": 24,
+      "spirit": 17
+     },
+     "secondary_stats": {
+      "hit": 1.5
+     },
+     "other_stats": {
+      "min_level": 57
+     }
+    },
+    {
+     "id": 13404,
+     "name": "Mask of the Unforgiven",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "head",
+     "type": "leather",
+     "ilvl": 57,
+     "icon": "inv_misc_bandana_01",
+     "source": "The Unforgiven",
+     "source_type": "Stratholme",
+     "special_stats": {
+      "armor": 132
+     },
+     "primary_stats": {
+      "stamina": 13
+     },
+     "secondary_stats": {
+      "crit": 1,
+      "hit": 2,
+      "defense": 6
+     },
+     "other_stats": {
+      "min_level": 52
+     }
+    },
+    {
+     "id": 19325,
+     "name": "Don Julio's Band",
+     "discovered": true,
+     "rarity": "epic",
+     "bind": "bop",
+     "slot": "finger",
+     "ilvl": 60,
+     "icon": "inv_jewelry_ring_35",
+     "source": "Stormpike Guard / Frostwolf Clan - Exalted",
+     "source_type": "Reputation",
+     "primary_stats": {
+      "stamina": 10
+     },
+     "secondary_stats": {
+      "attack_power": 14,
+      "crit": 1,
+      "hit": 1
+     },
+     "other_stats": {
+      "min_level": 55,
+      "requirement": "Stormpike Guard / Frostwolf Clan - Exalted",
+      "unique_equipped": "Band of Don (1)"
+     }
+    },
+    {
+     "id": 12548,
+     "name": "Magni's Will",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "finger",
+     "ilvl": 60,
+     "icon": "inv_jewelry_ring_05",
+     "source": "The Princess's Surprise",
+     "source_type": "Quest (Alliance)",
+     "primary_stats": {
+      "strength": 7,
+      "stamina": 8
+     },
+     "secondary_stats": {
+      "crit": 1
+     },
+     "other_stats": {
+      "quest_level": 50,
+      "quest_zone": "Blackrock Depths"
+     }
+    },
+    {
+     "id": 19510,
+     "name": "Legionnaire's Band",
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "finger",
+     "ilvl": 63,
+     "unique": true,
+     "icon": "inv_jewelry_ring_21",
+     "source": "Warsong Outriders - Honored",
+     "source_type": "Reputation",
+     "primary_stats": {
+      "strength": 12,
+      "agility": 11,
+      "stamina": 8
+     },
+     "other_stats": {
+      "min_level": 58,
+      "requirement": "Warsong Outriders - Honored"
+     }
+    },
+    {
+     "id": 13098,
+     "name": "Painweaver Band",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "finger",
+     "ilvl": 63,
+     "icon": "inv_jewelry_ring_18",
+     "source": "General Drakkisath",
+     "source_type": "Blackrock Spire: Upper",
+     "primary_stats": {
+      "stamina": 9
+     },
+     "secondary_stats": {
+      "attack_power": 12,
+      "crit": 1
+     },
+     "other_stats": {
+      "min_level": 58
+     }
+    },
+    {
+     "id": 272408,
+     "name": "Cutthroat's Signet",
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "finger",
+     "ilvl": 65,
+     "unique": true,
+     "icon": "inv_jewelry_ring_01",
+     "source": "Pix Xizzix (STV)",
+     "source_type": "75 Tarnished Undermine Real",
+     "primary_stats": {
+      "agility": 14,
+      "stamina": 8
+     },
+     "secondary_stats": {
+      "hit": 1
+     },
+     "other_stats": {
+      "min_level": 60
+     }
+    },
+    {
+     "id": 260219,
+     "name": "Engraved Band",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "finger",
+     "ilvl": 62,
+     "icon": "inv_jewelcrafting_70_lvlupring_purple",
+     "source": "Blackmaw Reclamation",
+     "source_type": "Quest",
+     "primary_stats": {
+      "strength": 14,
+      "spirit": 10
+     },
+     "secondary_stats": {
+      "crit": 0.5
+     },
+     "other_stats": {
+      "quest_level": 47
+     }
+    },
+    {
+     "id": 22384,
+     "name": "Persuader",
+     "rarity": "epic",
+     "bind": "boe",
+     "slot": "one-hand",
+     "type": "mace",
+     "ilvl": 63,
+     "icon": "inv_hammer_08",
+     "source": "Blacksmithing",
+     "source_type": "Crafted",
+     "special_stats": {
+      "weapon_damage": "89 - 167 Damage",
+      "weapon_speed": 2.8,
+      "weapon_dps": 45.7
+     },
+     "secondary_stats": {
+      "crit": 1,
+      "hit": 1
+     },
+     "other_stats": {
+      "min_level": 58
+     }
+    },
+    {
+     "id": 272600,
+     "name": "Premier High Warlord's Bludgeon",
+     "rarity": "epic",
+     "bind": "bop",
+     "slot": "one-hand",
+     "type": "mace",
+     "ilvl": 65,
+     "icon": "inv_hammer_20",
+     "source": "PvP",
+     "source_type": "Honor Vendor",
+     "special_stats": {
+      "weapon_damage": "109 - 165 Damage",
+      "weapon_speed": 2.9,
+      "weapon_dps": 47.2
+     },
+     "primary_stats": {
+      "stamina": 2
+     },
+     "secondary_stats": {
+      "attack_power": 24,
+      "crit": 1
+     },
+     "other_stats": {
+      "min_level": 60
+     }
+    },
+    {
+     "id": 11684,
+     "name": "Ironfoe",
+     "discovered": true,
+     "rarity": "epic",
+     "bind": "bop",
+     "slot": "main hand",
+     "type": "mace",
+     "ilvl": 60,
+     "icon": "spell_frost_frostbrand",
+     "source": "Emperor Dagran Thaurissan",
+     "source_type": "Blackrock Depths",
+     "special_stats": {
+      "weapon_damage": "73 - 136 Damage",
+      "weapon_speed": 2.4,
+      "weapon_dps": 43.5
+     },
+     "secondary_stats": {
+      "equip_1": "Attacks have a chance to grant 2 extra attacks on your next swing. Attacks against Orcs are 2 times as likely to activate this effect."
+     },
+     "other_stats": {
+      "min_level": 55
+     }
+    },
+    {
+     "id": 1728,
+     "name": "Teebu's Blazing Longsword",
+     "discovered": true,
+     "rarity": "epic",
+     "bind": "boe",
+     "slot": "main hand",
+     "type": "sword",
+     "ilvl": 65,
+     "icon": "inv_sword_22",
+     "source": "World drop",
+     "drop_chance": 0.0574,
+     "special_stats": {
+      "weapon_damage": "96 - 178 Damage",
+      "weapon_speed": 2.9,
+      "weapon_dps": 47.2
+     },
+     "secondary_stats": {
+      "onhit_1": "Blasts a target for 140 Fire damage."
+     },
+     "other_stats": {
+      "min_level": 60
+     }
+    },
+    {
+     "id": 19104,
+     "name": "Stormstrike Hammer",
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "one-hand",
+     "type": "mace",
+     "ilvl": 65,
+     "unique": true,
+     "icon": "inv_hammer_21",
+     "source": "Stormpike Guard - Revered",
+     "source_type": "Reputation",
+     "special_stats": {
+      "weapon_damage": "80 - 150 Damage",
+      "weapon_speed": 2.7,
+      "weapon_dps": 42.6
+     },
+     "primary_stats": {
+      "strength": 15
+     },
+     "other_stats": {
+      "min_level": 60,
+      "requirement": "Stormpike Guard - Revered"
+     }
+    },
+    {
+     "id": 272091,
+     "name": "Darkspear Skirmisher's Bludgeon",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "main hand",
+     "type": "mace",
+     "ilvl": 63,
+     "icon": "inv_hammer_16",
+     "source": "Darkspear Raiders - Revered",
+     "source_type": "Reputation",
+     "special_stats": {
+      "weapon_damage": "81 - 151 Damage",
+      "weapon_speed": 2.8,
+      "weapon_dps": 41.4
+     },
+     "primary_stats": {
+      "stamina": 13
+     },
+     "secondary_stats": {
+      "attack_power": 11
+     },
+     "other_stats": {
+      "min_level": 58,
+      "requirement": "Darkspear Raiders - Revered"
+     }
+    },
+    {
+     "id": 271936,
+     "name": "Guerrilla's Jagged Mace",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "main hand",
+     "type": "mace",
+     "ilvl": 63,
+     "icon": "inv_hammer_05",
+     "source": "Theramore Expeditionary Force - Revered",
+     "source_type": "Reputation",
+     "special_stats": {
+      "weapon_damage": "81 - 151 Damage",
+      "weapon_speed": 2.8,
+      "weapon_dps": 41.4
+     },
+     "primary_stats": {
+      "stamina": 13
+     },
+     "secondary_stats": {
+      "attack_power": 10
+     },
+     "other_stats": {
+      "min_level": 58,
+      "requirement": "Theramore Expeditionary Force - Revered"
+     }
+    },
+    {
+     "id": 12940,
+     "name": "Dal'Rend's Sacred Charge",
+     "discovered": true,
+     "rarity": "rare",
+     "bind": "bop",
+     "slot": "main hand",
+     "type": "sword",
+     "ilvl": 63,
+     "set": "Dal'Rend's Arms",
+     "set_id": 41,
+     "icon": "inv_sword_43",
+     "source": "Warchief Rend Blackhand",
+     "source_type": "Blackrock Spire: Upper",
+     "special_stats": {
+      "weapon_damage": "81 - 151 Damage",
+      "weapon_speed": 2.8,
+      "weapon_dps": 41.4
+     },
+     "primary_stats": {
+      "strength": 4
+     },
+     "secondary_stats": {
+      "crit": 1
+     },
+     "other_stats": {
+      "min_level": 58
+     }
+    }
+   ],
+   "enchantsData": [
+    {
+     "id": 22840,
+     "name": "Arcanum of Rapidity",
+     "icon": "inv_misc_gem_02",
+     "rarity": "uncommon",
+     "slots": [
+      "head",
+      "legs"
+     ],
+     "weaponTypes": null,
+     "stats": {
+      "secondary_stats": {
+       "attack_speed": 10
+      }
+     },
+     "text": "Attack Speed +1%",
+     "source": "Libram of Rapidity",
+     "source_type": "Quest",
+     "zone": "Dire Maul",
+     "reagents": []
+    },
+    {
+     "id": 20034,
+     "name": "Enchant Weapon - Crusader",
+     "icon": "spell_holy_greaterheal",
+     "rarity": "uncommon",
+     "slots": [
+      "two-hand",
+      "one-hand",
+      "main hand",
+      "off hand"
+     ],
+     "weaponTypes": [
+      "axe",
+      "mace",
+      "polearm",
+      "sword",
+      "staff",
+      "fist weapon",
+      "dagger"
+     ],
+     "stats": {},
+     "text": "Crusader. Heal self for 100 and Increases Strength by 100 for 15 sec.",
+     "source": "Enchanting",
+     "source_type": "Crafted",
+     "zone": "",
+     "reagents": [
+      {
+       "name": "Large Brilliant Shard",
+       "count": 4
+      },
+      {
+       "name": "Righteous Orb",
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "isClassicPlus": true
+  }
+ },
+ "staticQueryHashes": [
+  "3649515864",
+  "764694655"
+ ]
+}

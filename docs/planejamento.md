@@ -44,16 +44,17 @@ Os demais cards estão ⬜.
 3. **Base local.** O scraper roda manualmente e gera arquivos `Data/*.lua`; o addon não acessa a internet. O README e a janela dão crédito ao wowtbc.gg e mostram a data da extração.
 4. **As duas listas (Completa e Realistic)**, alternáveis na janela e nas configurações. O tooltip e as setas usam a lista escolhida.
 5. **Ranking = ordem por `delta`** dentro do slot (BiS = 0). Regras de comparação:
+   - *(ajuste na execução)* nem toda lista é simulada: specs com `simmed=false` (ex.: Holy Paladin) e slots "pinned" vêm **sem `delta`**. Nesses slots (`order="position"`) vale a posição na lista do site (1º = BiS) e o tooltip mostra só a posição, sem %. Itens "Premier" (PvP) podem ter `delta` positivo, ou seja, acima do BiS listado;
    - um item equipado que não está na lista conta como "abaixo de qualquer item da lista";
    - `finger 1/2` e `trinket 1/2` viram um ranking único (união deduplicada, menor perda vence) e comparam com o **pior** dos dois equipados;
    - um item que aparece em `weapon` e em `off hand` é avaliado nos dois slots, e o tooltip mostra o melhor resultado.
-6. **Specs (36 no site, 27 abas de talento).** A detecção automática usa a aba com mais pontos. Os casos ambíguos são Feral Tank/Feral DPS, Survival/Survival Melee e Retribution/Shockadin: o addon escolhe uma spec padrão e guarda um override manual por personagem (seletor na janela).
+6. **Specs (30 no site — corrigido de 36 na execução —, 27 abas de talento).** A detecção automática usa a aba com mais pontos. Os casos ambíguos são Feral Tank/Feral DPS, Survival/Survival Melee e Retribution/Shockadin: o addon escolhe uma spec padrão e guarda um override manual por personagem (seletor na janela).
 7. **Escopo:** janela principal, seletor de classe/spec, tooltip, botão no minimapa, `/comando` com key binding, setas de upgrade nas bolsas e configurações. **Fora do escopo:** painel do personagem, localização, wish list, quests, busca no leilão, níveis abaixo de 60.
 
 ## Riscos e pontos de atenção
 
 - **Formato do JSON** (site em Gatsby): o caminho `page-data` pode mudar num deploy. O scraper falha de forma clara e testes com fixture protegem o parser.
-- **Termos do wowtbc.gg:** não há `robots.txt` (404). O scraper baixa poucas páginas (37), com intervalo entre requisições e cache local. O crédito fica visível; se o site pedir, removemos ou atualizamos.
+- **Termos do wowtbc.gg:** não há `robots.txt` (404). O scraper baixa poucas páginas (30), com intervalo entre requisições e cache local. O crédito fica visível; se o site pedir, removemos ou atualizamos.
 - **IDs custom do WoW Forever** (ex.: 271956, 284086): a API do cliente pode demorar para carregar nome e ícone. A UI usa `C_Item.RequestLoadItemDataByID` e redesenha no evento `GET_ITEM_INFO_RECEIVED`, com o nome do `Data/Items.lua` como fallback.
 - **Tooltip:** usar `TooltipDataProcessor.AddTooltipPostCall` quando existir, senão `OnTooltipSetItem` (o cliente 16001 tem os dois caminhos, como o addon de referência trata).
 - **Lista "não ordenada":** o aviso geral do site diz que os itens não estão em ordem, mas as listas por spec trazem `delta`. Se algum slot vier sem `delta`, o item entra como "listado, sem posição" e não gera seta de upgrade.
@@ -109,28 +110,36 @@ Repositório público criado e um addon vazio que carrega no WoW Forever sem err
 ### H1.2 — Scraper do wowtbc.gg gerando a base local
 `python tools/scraper/scrape.py` gera os arquivos de dados a partir do site.
 
-1. ⬜ `H1.2.1` **[Scraper] Descobrir specs e baixar os JSONs com cache**
+1. ✅ `H1.2.1` **[Scraper] Descobrir specs e baixar os JSONs com cache**
    - `tools/scraper/scrape.py` (Python 3.11+, `requests`), com `requirements.txt`.
    - Lê `page-data/warcraftforever/bis-list/page-data.json` (ou a lista fixa dos 36 slugs, se a página índice não trouxer os links) e baixa `page-data/warcraftforever/bis-list/<slug>/page-data.json`.
    - Cache em `tools/scraper/.cache/`, 1 s entre requisições, User-Agent genérico (`forever-endgame-bis-scraper`) e flag `--refresh`.
    - **Aceite:** baixa as 36 specs; a segunda execução não faz requisições sem `--refresh`.
-2. ⬜ `H1.2.2` **[Scraper] Gerar `Data/BisLists.lua`**
+2. ✅ `H1.2.2` **[Scraper] Gerar `Data/BisLists.lua`**
    - Estrutura: `ns.BisLists[classFile][specKey] = { full = { [slot] = { {id=, delta=0}, ... } }, realistic = {...}, enchants = { full = {[slot]=id}, realistic = {...} } }`.
    - Mapear classes para o `classFile` do jogo (`WARRIOR`, `DRUID`...) e o slug para `specKey` (`fury`, `feral-tank`, `survival-melee`, `shockadin`...).
    - Ordenar por `delta` decrescente, com o BiS primeiro. Normalizar os slots (`finger 1` vira `finger1` etc.).
    - Cabeçalho `-- GERADO por tools/scraper/scrape.py em <data>. Não editar; correções em Data/Overrides.lua`.
    - **Aceite:** o arquivo carrega no jogo sem erro e `ns.BisLists.WARRIOR.fury.full.head[1].id == 12640` (Lionheart Helm, na data do planejamento).
-3. ⬜ `H1.2.3` **[Scraper] Gerar `Data/Items.lua`, `Data/Enchants.lua` e `Data/Meta.lua`**
+3. ✅ `H1.2.3` **[Scraper] Gerar `Data/Items.lua`, `Data/Enchants.lua` e `Data/Meta.lua`**
    - `ns.Items[id] = {name=, quality=, slot=, type=, ilvl=, source=, sourceType=, zone=}`, só com os itens referenciados pelas listas (união dos `gearData` de todas as specs).
    - `ns.Enchants[id] = {name=, text=, source=}`.
    - `ns.Meta = {scrapedAt="AAAA-MM-DD", source="wowtbc.gg", specs=36}`.
    - Cria um `Data/Overrides.lua` vazio (correções manuais aplicadas por cima).
    - **Aceite:** todo id citado em `BisLists` existe em `Items`; o script falha se faltar algum.
-4. ⬜ `H1.2.4` **[Scraper] Testes e validações**
+4. ✅ `H1.2.4` **[Scraper] Testes e validações**
    - `tools/scraper/tests/` com `pytest`, usando a fixture de um JSON real reduzido (fury-warrior).
    - Testes: parser, ordenação, normalização de slot, escape de strings Lua (aspas e apóstrofos, ex.: "Scarlet Executioner's Guise").
    - Validações em runtime: slot desconhecido, id duplicado no mesmo slot, spec sem lista e mudança de formato (chave `pageContext.bisList` ausente), sempre com mensagem clara.
    - **Aceite:** `pytest` verde; uma fixture com formato alterado gera erro legível.
+
+**Notas de execução (H1.2):**
+- A página índice (`bis-list/page-data.json`) não traz os links das specs; o scraper usa a lista fixa, que tem **30** specs (não 36).
+- Só biblioteca padrão do Python (`urllib`, `unittest`): sem `requests`, sem `requirements.txt`, sem `pytest` (não há pip/sudo no WSL). Testes: `python3 -m unittest discover -s tools/scraper/tests`.
+- A estrutura gerada ficou `ns.BisLists[CLASSE][spec][full|realistic] = { slots = { [slot] = { order = "delta"|"position", items = { {id=, delta=}, ... } } }, enchants = { [slot] = id } }`, com os itens na **ordem do site** (o ranking calcula a ordem em `H2.1`). Slots sem `delta` ficam com `order="position"`. Também é gerado `ns.SpecList` (classes e specs na ordem do site, com nome de exibição).
+- `ns.Items` guarda `name, quality, equip (tipo de slot do site), type, ilvl, icon, source, sourceType`. O ícone vira fallback em `ns.ItemIcon`. Resultado da primeira extração: 30 specs, 1603 itens, 40 encantamentos.
+- `Data/Overrides.lua` é aplicado por `ns.ApplyOverrides()` no `ADDON_LOADED` e nunca é sobrescrito pelo scraper.
+- `tests/test_data.lua` (Lua) verifica a integridade dos dados gerados.
 
 ### H1.3 — Detecção de personagem e equipamento
 O addon sabe quem é o personagem e o que ele veste.
@@ -225,7 +234,7 @@ O jogador navega por qualquer classe e spec.
    - Dois dropdowns (classe com cor e ícone, spec com ícone); a janela abre na spec detectada ou no override.
    - Botão "Minha spec" volta para a do personagem. Escolher uma spec da própria classe pergunta se é para salvar como override (resolve Feral Tank, Survival Melee e Shockadin).
    - Com uma spec de outra classe, a marca "equipado" e as comparações ficam ocultas.
-   - **Aceite:** dá para ver as 36 specs; o override persiste por personagem e é usado pelo tooltip.
+   - **Aceite:** dá para ver as 30 specs; o override persiste por personagem e é usado pelo tooltip.
 2. ⬜ `H3.3.2` **[Addon] Alternância Completa / Realistic**
    - Toggle no topo da janela, salvo em `ForeverEndgameBiSDB.variant`; dispara `ns.Fire("SETTINGS_CHANGED")`, e o tooltip e as setas acompanham.
    - **Aceite:** alternar muda a lista na hora e o veredito do tooltip segue a variante escolhida.
@@ -269,7 +278,7 @@ O jogador navega por qualquer classe e spec.
    - Instalação, screenshots (janela, tooltip, seta), comandos, como atualizar os dados (`scrape.py`), crédito e link ao wowtbc.gg e nota de que o projeto não é afiliado ao Forever Leveling BiS.
    - **Aceite:** um usuário novo instala seguindo só o README.
 2. ⬜ `H5.1.2` **[Repo] Empacotamento e release por tag**
-   - GitHub Actions: em tag `v*`, gera `ForeverEndgameBiS-vX.Y.Z.zip` só com a pasta do addon e publica como Release. Também roda `pytest` e os testes Lua nos PRs.
+   - GitHub Actions: em tag `v*`, gera `ForeverEndgameBiS-vX.Y.Z.zip` só com a pasta do addon e publica como Release. Também roda os testes Python (`unittest`) e Lua nos PRs.
    - **Aceite:** a tag `v0.1.0` gera um release com um zip instalável.
 3. ⬜ `H5.1.3` **[Addon] Checklist de validação em jogo**
    - `docs/validacao.md`: testar com 3 classes (Warrior, Druid feral, Priest), as duas variantes, troca de talentos, troca de equipamento, os 17 slots, anéis e trinkets, arma 2H e dual wield, e convivência com o Forever Leveling BiS instalado.
