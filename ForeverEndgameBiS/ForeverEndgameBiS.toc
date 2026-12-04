@@ -18,4 +18,5 @@ Data\Overrides.lua
 
 Player.lua
 Equipped.lua
+Ranking.lua
 Commands.lua

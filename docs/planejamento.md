@@ -170,21 +170,29 @@ O addon sabe quem é o personagem e o que ele veste.
 ### H2.1 — Motor de ranking
 Uma API interna única que a UI, o tooltip e as setas usam.
 
-1. ⬜ `H2.1.1` **[Addon] `Ranking.lua`: índice e posição**
+1. ✅ `H2.1.1` **[Addon] `Ranking.lua`: índice e posição**
    - Na carga, monta `index[class][spec][variant][itemId] = { {slotGroup, rank, delta}, ... }`.
    - Grupos de slot: `finger` (união de finger1/2), `trinket` (união de trinket1/2), `weapon`, `offhand` e os demais. Na união vale o menor `delta` do item, sem duplicatas.
    - `ns.Ranking.Get(itemId, class, spec, variant)` → entradas ou `nil`.
    - **Aceite:** coberto pelos testes da sub-tarefa 3.
-2. ⬜ `H2.1.2` **[Addon] `Ranking.Compare`: veredito contra o equipado**
+2. ✅ `H2.1.2` **[Addon] `Ranking.Compare`: veredito contra o equipado**
    - `ns.Ranking.Compare(itemId, ctx)` → `{rank, total, delta, equippedId, equippedDelta, verdict = "bis"|"upgrade"|"sidegrade"|"downgrade"|"unlisted"}`.
    - Regras da seção "Decisões tomadas", item 5: equipado fora da lista = pior; finger e trinket comparam com o pior dos dois; weapon e off hand ficam com o melhor slot.
    - Um item idêntico ao equipado → `equipped` (sem seta).
    - **Aceite:** coberto pelos testes da sub-tarefa 3.
-3. 🔄 `H2.1.3` **[Addon] Testes unitários em Lua 5.1**
+3. ✅ `H2.1.3` **[Addon] Testes unitários em Lua 5.1**
    - `tests/` com um runner mínimo (`lua tests/run.lua`) e stubs de `UnitClass`, `GetInventoryItemID` e `C_Item`.
    - Casos: BiS, alternativa melhor e pior que o equipado, equipado fora da lista, anéis (o pior dos dois), item nas duas mãos e variante realistic com delta positivo.
    - **Aceite:** todos os casos passam localmente (Lua 5.1 no WSL: `sudo apt install lua5.1`).
-   - **Notas de execução:** a base foi adiantada no PR #1 (`H1.1.2`) para testar o Core: `tests/run.lua` (runner), `tests/wow_stubs.lua` (stubs de `CreateFrame`, `DEFAULT_CHAT_FRAME`, `C_AddOns`, `C_Item`, `geterrorhandler`) e `tests/test_core.lua` (14 testes). Novos arquivos de teste entram na lista `TEST_FILES` do runner. Sem sudo no WSL, o Lua 5.1 foi extraído dos pacotes oficiais do Ubuntu (`apt-get download lua5.1 liblua5.1-0` + `dpkg -x`) em `~/.local/opt/lua51`. Falta: stubs de `UnitClass`/`GetInventoryItemID` e os casos do ranking, que dependem de `H2.1.1` e `H2.1.2`.
+   - **Notas de execução:** a base foi adiantada no PR #1 (`H1.1.2`) para testar o Core: `tests/run.lua` (runner), `tests/wow_stubs.lua` (stubs de `CreateFrame`, `DEFAULT_CHAT_FRAME`, `C_AddOns`, `C_Item`, `geterrorhandler`) e `tests/test_core.lua` (14 testes). Novos arquivos de teste entram na lista `TEST_FILES` do runner. Sem sudo no WSL, o Lua 5.1 foi extraído dos pacotes oficiais do Ubuntu (`apt-get download lua5.1 liblua5.1-0` + `dpkg -x`) em `~/.local/opt/lua51`. Concluído no PR de `H2.1`: stubs de personagem (`UnitClass`, talentos, `GetInventoryItemID`), `M.LoadAddon`/`M.Login` e `tests/test_ranking.lua` com todos os casos do card (15 testes, listas falsas e estáveis).
+
+
+**Notas de execução (H2.1):**
+- `Ranking.lua` pontua cada item pelo `delta` (slots `order="delta"`) ou por `-posição` (slots `order="position"`) e ordena de forma estável (empate mantém a ordem do site). Por isso um item "Premier" com `delta` +1.5 fica em 1º, acima do BiS listado pelo site.
+- Grupos de comparação em `Ranking.GROUPS`: `finger` (finger1+finger2) e `trinket` (trinket1+trinket2) unidos; os demais 1:1. Se um dos slots do grupo não tem delta, o grupo inteiro usa posição.
+- `ns.Ranking.Compare(itemId, ctx)` → `{group, mode, rank, total, delta, isBis, verdict, gain, equippedId, equippedRank, equippedDelta}`. O "BiS" virou o campo `isBis` (rank 1), separado do `verdict`, que fica `equipped|upgrade|sidegrade|downgrade`. `gain` é em pontos de % (delta) ou posições, e `nil` quando o equipado está fora da lista ou o slot está vazio.
+- Off hand vazia (inclusive com arma de duas mãos equipada) conta como "fora da lista": qualquer off hand listada aparece como upgrade. Revisar em jogo se incomodar.
+- Extras: `ns.Ranking.Group(...)` (lista ordenada para a UI), `ns.Ranking.GroupOfSlot(slot)`, `ns.Ranking.PlayerContext()`, `ns.Ranking.IsUpgrade(itemId)` e `ns.Ranking.Reset()`.
 
 ### H2.2 — Informações no tooltip
 O jogador vê o veredito em qualquer tooltip de item.
