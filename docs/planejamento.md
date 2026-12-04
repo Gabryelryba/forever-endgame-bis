@@ -284,13 +284,19 @@ O jogador navega por qualquer classe e spec.
 **Objetivo:** abrir o addon com um clique ou tecla e ver de relance, nas bolsas, quais itens são upgrade.
 
 ### H4.1 — Botão no minimapa, comando e atalho
-1. ⬜ `H4.1.1` **[Addon] `Minimap.lua`: botão arrastável**
+1. ✅ `H4.1.1` **[Addon] `Minimap.lua`: botão arrastável**
    - Botão em volta do minimapa, posição (ângulo) salva; clique abre e fecha a janela; tooltip com o nome e o atalho. Registra também `AddonCompartmentFunc` no `.toc`.
    - **Aceite:** arrastar e reposicionar persiste; pode ser escondido nas configurações.
-2. ⬜ `H4.1.2` **[Addon] `Commands.lua` e `Bindings.xml`**
+2. ✅ `H4.1.2` **[Addon] `Commands.lua` e `Bindings.xml`**
    - `/febis` (e `/bis` só se nenhum outro addon tiver registrado, já que o Forever Leveling BiS usa `/bis`): sem argumento abre e fecha a janela; também aceita `settings`, `minimap` e `debug`.
    - Key binding "Abrir/fechar Forever Endgame BiS".
    - **Aceite:** os comandos funcionam com o Forever Leveling BiS instalado ao mesmo tempo, sem conflito.
+
+**Notas de execução (H4.1):**
+- Ícone do botão e do `## IconTexture`: `Interface\Icons\INV_Helmet_36`, textura do próprio cliente. Moldura com as texturas padrão de botão de minimapa do cliente.
+- Clique esquerdo abre/fecha a janela; clique direito abre as configurações (`H4.3`); arrastar muda o ângulo, salvo em `ns.db.minimap.angle`.
+- `/febis minimap` mostra/esconde. Atalho em `Bindings.xml` (`FOREVERENDGAMEBIS_TOGGLE`), definido no menu de teclas do jogo, em "Forever Endgame BiS".
+- Comando: só `/febis` (ver notas de `H1.3`).
 
 ### H4.2 — Setas de upgrade nas bolsas
 1. ⬜ `H4.2.1` **[Addon] `BagMarks.lua`: marcar upgrades**
