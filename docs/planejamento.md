@@ -102,7 +102,7 @@ Repositório público criado e um addon vazio que carrega no WoW Forever sem err
      - Além de `ns.On`, o Core tem `ns.Off`, `ns.Fire` (mensagens internas), `ns.RegisterEvent`/`ns.UnregisterEvent` (eventos do jogo, tolerante a eventos desconhecidos) e `ns.ItemName`, `ns.ItemQuality`, `ns.ItemIcon`, `ns.ItemIdFromLink`.
      - O `.toc` lista só `Core.lua` por enquanto; `Data/*.lua` e os módulos entram nos cards que os criam.
      - Pendente para concluir: validar o aceite dentro do jogo.
-3. ⬜ `H1.1.3` **[Repo] Script de link para teste local**
+3. ✅ `H1.1.3` **[Repo] Script de link para teste local**
    - `tools/link-addon.ps1`: cria uma junction (`New-Item -ItemType Junction`) de `C:\Games\World of Warcraft\_forever_\Interface\AddOns\ForeverEndgameBiS` para a pasta do repositório e recusa se já existir uma pasta real com esse nome.
    - **Aceite:** depois de rodar o script, um `/reload` no jogo reflete as mudanças do repositório.
 
