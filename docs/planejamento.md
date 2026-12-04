@@ -13,9 +13,24 @@
 | Pasta de AddOns | `C:\Games\World of Warcraft\_forever_\Interface\AddOns` |
 | Idioma | Cards e código comentado em português; interface do addon em inglês (sem localização no MVP) |
 | Prefixos de sub-tarefa | `[Repo]` infraestrutura do repositório/CI · `[Scraper]` ferramenta Python em `tools/scraper/` · `[Addon]` código Lua do addon. Um repositório só; o prefixo indica a área. |
-| Branch / commit | `feature/<chave-do-card>-<resumo>`; commits curtos em português |
+| IDs dos cards | Cada sub-tarefa tem um ID `H<épico>.<história>.<n>` (ex.: `H1.1.2`), usado em branches, commits e PRs |
+| Branch / commit | `feature/<id>-<resumo>` (ex.: `feature/h1.1.3-link-addon`); commits curtos em português, sem coautoria do Claude |
 
 Sugestão: depois do repositório criado, rodar `plan-flow` para gerar um `projeto.md` com estas convenções.
+
+## Status
+
+Legenda: ⬜ pendente · 🔄 em andamento · 🔍 em PR (aguardando revisão/merge ou validação em jogo) · ✅ concluído
+
+Ao mudar o status de um card, atualize o ícone na sub-tarefa e a tabela abaixo. Desvios do que estava planejado ficam registrados no próprio card, numa linha **Notas de execução**.
+
+| ID | Sub-tarefa | Status | Branch / PR |
+|---|---|---|---|
+| `H1.1.1` | Criar repositório no GitHub | ✅ | commit inicial na `main` |
+| `H1.1.2` | Esqueleto: `.toc`, namespace e eventos | 🔍 | `feature/esqueleto-addon` · [PR #1](https://github.com/Gabryelryba/forever-endgame-bis/pull/1) |
+| `H2.1.3` | Testes unitários em Lua 5.1 | 🔄 | runner adiantado no PR #1 |
+
+Os demais cards estão ⬜.
 
 ## Decisões tomadas
 
@@ -72,40 +87,46 @@ E1 Fundação e dados
 ### H1.1 — Repositório e esqueleto do addon
 Repositório público criado e um addon vazio que carrega no WoW Forever sem erros.
 
-1. **[Repo] Criar repositório `forever-endgame-bis` no GitHub**
+1. ✅ `H1.1.1` **[Repo] Criar repositório `forever-endgame-bis` no GitHub**
    - No WSL: `gh auth status` para confirmar a conta e depois `gh repo create forever-endgame-bis --public --clone`.
    - Arquivos iniciais: `README.md` (objetivo e crédito ao wowtbc.gg), `LICENSE` (MIT para o código próprio), `.gitignore` (`tools/scraper/.cache/`, `__pycache__/`, `*.zip`), `.editorconfig`.
    - Estrutura: `ForeverEndgameBiS/` (o addon) e `tools/scraper/`.
    - **Aceite:** repositório público visível, `main` com o commit inicial e nenhum arquivo do Forever Leveling BiS.
-2. **[Addon] Esqueleto: `.toc`, namespace e eventos**
+   - **Notas de execução:** o repositório foi iniciado localmente (`git init`) e criado com `gh repo create` sem `--clone`. Entraram também arquivos fora do card, pedidos pelo usuário para impedir coautoria do Claude nos commits: `.gitattributes`, `.claude/settings.json` (`attribution` vazio) e o hook `.githooks/commit-msg` (ativado com `git config core.hooksPath .githooks`, a ser repetido em cada clone). O planejamento foi movido para `docs/planejamento.md`.
+2. 🔍 `H1.1.2` **[Addon] Esqueleto: `.toc`, namespace e eventos**
    - `ForeverEndgameBiS/ForeverEndgameBiS.toc`: `Interface: 16001`, `SavedVariables: ForeverEndgameBiSDB`, `SavedVariablesPerCharacter: ForeverEndgameBiSChar` e a ordem de carga (`Core.lua`, `Data/*.lua`, módulos).
    - `Core.lua`: `local addonName, ns = ...`, `ns.Print`, um barramento de eventos simples (`ns.On(event, fn)`), defaults de SavedVariables em `PLAYER_LOGIN` e helpers de item (`ns.ItemLink`, `ns.RequestItem`).
    - **Aceite:** o addon aparece na lista de AddOns, carrega sem erro no `/console scriptErrors 1` e imprime a versão no login.
-3. **[Repo] Script de link para teste local**
+   - **Notas de execução:** [PR #1](https://github.com/Gabryelryba/forever-endgame-bis/pull/1), branch `feature/esqueleto-addon` (criada antes da convenção de IDs).
+     - Os padrões das SavedVariables são aplicados no `ADDON_LOADED` (não no `PLAYER_LOGIN`), porque é nesse evento que o cliente entrega as SavedVariables; o `PLAYER_LOGIN` imprime a versão e dispara a mensagem interna `READY`.
+     - Além de `ns.On`, o Core tem `ns.Off`, `ns.Fire` (mensagens internas), `ns.RegisterEvent`/`ns.UnregisterEvent` (eventos do jogo, tolerante a eventos desconhecidos) e `ns.ItemName`, `ns.ItemQuality`, `ns.ItemIcon`, `ns.ItemIdFromLink`.
+     - O `.toc` lista só `Core.lua` por enquanto; `Data/*.lua` e os módulos entram nos cards que os criam.
+     - Pendente para concluir: validar o aceite dentro do jogo.
+3. ⬜ `H1.1.3` **[Repo] Script de link para teste local**
    - `tools/link-addon.ps1`: cria uma junction (`New-Item -ItemType Junction`) de `C:\Games\World of Warcraft\_forever_\Interface\AddOns\ForeverEndgameBiS` para a pasta do repositório e recusa se já existir uma pasta real com esse nome.
    - **Aceite:** depois de rodar o script, um `/reload` no jogo reflete as mudanças do repositório.
 
 ### H1.2 — Scraper do wowtbc.gg gerando a base local
 `python tools/scraper/scrape.py` gera os arquivos de dados a partir do site.
 
-1. **[Scraper] Descobrir specs e baixar os JSONs com cache**
+1. ⬜ `H1.2.1` **[Scraper] Descobrir specs e baixar os JSONs com cache**
    - `tools/scraper/scrape.py` (Python 3.11+, `requests`), com `requirements.txt`.
    - Lê `page-data/warcraftforever/bis-list/page-data.json` (ou a lista fixa dos 36 slugs, se a página índice não trouxer os links) e baixa `page-data/warcraftforever/bis-list/<slug>/page-data.json`.
    - Cache em `tools/scraper/.cache/`, 1 s entre requisições, User-Agent genérico (`forever-endgame-bis-scraper`) e flag `--refresh`.
    - **Aceite:** baixa as 36 specs; a segunda execução não faz requisições sem `--refresh`.
-2. **[Scraper] Gerar `Data/BisLists.lua`**
+2. ⬜ `H1.2.2` **[Scraper] Gerar `Data/BisLists.lua`**
    - Estrutura: `ns.BisLists[classFile][specKey] = { full = { [slot] = { {id=, delta=0}, ... } }, realistic = {...}, enchants = { full = {[slot]=id}, realistic = {...} } }`.
    - Mapear classes para o `classFile` do jogo (`WARRIOR`, `DRUID`...) e o slug para `specKey` (`fury`, `feral-tank`, `survival-melee`, `shockadin`...).
    - Ordenar por `delta` decrescente, com o BiS primeiro. Normalizar os slots (`finger 1` vira `finger1` etc.).
    - Cabeçalho `-- GERADO por tools/scraper/scrape.py em <data>. Não editar; correções em Data/Overrides.lua`.
    - **Aceite:** o arquivo carrega no jogo sem erro e `ns.BisLists.WARRIOR.fury.full.head[1].id == 12640` (Lionheart Helm, na data do planejamento).
-3. **[Scraper] Gerar `Data/Items.lua`, `Data/Enchants.lua` e `Data/Meta.lua`**
+3. ⬜ `H1.2.3` **[Scraper] Gerar `Data/Items.lua`, `Data/Enchants.lua` e `Data/Meta.lua`**
    - `ns.Items[id] = {name=, quality=, slot=, type=, ilvl=, source=, sourceType=, zone=}`, só com os itens referenciados pelas listas (união dos `gearData` de todas as specs).
    - `ns.Enchants[id] = {name=, text=, source=}`.
    - `ns.Meta = {scrapedAt="AAAA-MM-DD", source="wowtbc.gg", specs=36}`.
    - Cria um `Data/Overrides.lua` vazio (correções manuais aplicadas por cima).
    - **Aceite:** todo id citado em `BisLists` existe em `Items`; o script falha se faltar algum.
-4. **[Scraper] Testes e validações**
+4. ⬜ `H1.2.4` **[Scraper] Testes e validações**
    - `tools/scraper/tests/` com `pytest`, usando a fixture de um JSON real reduzido (fury-warrior).
    - Testes: parser, ordenação, normalização de slot, escape de strings Lua (aspas e apóstrofos, ex.: "Scarlet Executioner's Guise").
    - Validações em runtime: slot desconhecido, id duplicado no mesmo slot, spec sem lista e mudança de formato (chave `pageContext.bisList` ausente), sempre com mensagem clara.
@@ -114,12 +135,12 @@ Repositório público criado e um addon vazio que carrega no WoW Forever sem err
 ### H1.3 — Detecção de personagem e equipamento
 O addon sabe quem é o personagem e o que ele veste.
 
-1. **[Addon] `Player.lua`: classe e spec**
+1. ⬜ `H1.3.1` **[Addon] `Player.lua`: classe e spec**
    - Classe via `UnitClass("player")`; spec pela aba com mais pontos (`GetTalentTabInfo`), mapeada para o `specKey`.
    - Specs ambíguas: Druid aba Feral → `feral-dps` por padrão; Hunter Survival → `survival`; Paladin Retribution → `retribution`. O override manual fica em `ForeverEndgameBiSChar.specOverride`.
    - Recalcula em `PLAYER_TALENT_UPDATE`, `CHARACTER_POINTS_CHANGED` e `ACTIVE_TALENT_GROUP_CHANGED` (se existir) e dispara `ns.Fire("SPEC_CHANGED")`.
    - **Aceite:** `/febis debug` mostra classe, spec detectada e override; trocar talentos atualiza sem `/reload`.
-2. **[Addon] `Equipped.lua`: leitura do equipamento**
+2. ⬜ `H1.3.2` **[Addon] `Equipped.lua`: leitura do equipamento**
    - Mapeia os slots da lista para os inventory slots (`INVSLOT_HEAD`... `INVSLOT_RANGED`; `finger1/2` → 11/12; `trinket1/2` → 13/14).
    - `ns.Equipped.Get(slot)` → itemId; cache invalidado em `PLAYER_EQUIPMENT_CHANGED`, que dispara `ns.Fire("GEAR_CHANGED")`.
    - **Aceite:** `/febis debug` lista o item equipado em cada slot; trocar um item atualiza na hora.
@@ -133,34 +154,35 @@ O addon sabe quem é o personagem e o que ele veste.
 ### H2.1 — Motor de ranking
 Uma API interna única que a UI, o tooltip e as setas usam.
 
-1. **[Addon] `Ranking.lua`: índice e posição**
+1. ⬜ `H2.1.1` **[Addon] `Ranking.lua`: índice e posição**
    - Na carga, monta `index[class][spec][variant][itemId] = { {slotGroup, rank, delta}, ... }`.
    - Grupos de slot: `finger` (união de finger1/2), `trinket` (união de trinket1/2), `weapon`, `offhand` e os demais. Na união vale o menor `delta` do item, sem duplicatas.
    - `ns.Ranking.Get(itemId, class, spec, variant)` → entradas ou `nil`.
    - **Aceite:** coberto pelos testes da sub-tarefa 3.
-2. **[Addon] `Ranking.Compare`: veredito contra o equipado**
+2. ⬜ `H2.1.2` **[Addon] `Ranking.Compare`: veredito contra o equipado**
    - `ns.Ranking.Compare(itemId, ctx)` → `{rank, total, delta, equippedId, equippedDelta, verdict = "bis"|"upgrade"|"sidegrade"|"downgrade"|"unlisted"}`.
    - Regras da seção "Decisões tomadas", item 5: equipado fora da lista = pior; finger e trinket comparam com o pior dos dois; weapon e off hand ficam com o melhor slot.
    - Um item idêntico ao equipado → `equipped` (sem seta).
    - **Aceite:** coberto pelos testes da sub-tarefa 3.
-3. **[Addon] Testes unitários em Lua 5.1**
+3. 🔄 `H2.1.3` **[Addon] Testes unitários em Lua 5.1**
    - `tests/` com um runner mínimo (`lua tests/run.lua`) e stubs de `UnitClass`, `GetInventoryItemID` e `C_Item`.
    - Casos: BiS, alternativa melhor e pior que o equipado, equipado fora da lista, anéis (o pior dos dois), item nas duas mãos e variante realistic com delta positivo.
    - **Aceite:** todos os casos passam localmente (Lua 5.1 no WSL: `sudo apt install lua5.1`).
+   - **Notas de execução:** a base foi adiantada no PR #1 (`H1.1.2`) para testar o Core: `tests/run.lua` (runner), `tests/wow_stubs.lua` (stubs de `CreateFrame`, `DEFAULT_CHAT_FRAME`, `C_AddOns`, `C_Item`, `geterrorhandler`) e `tests/test_core.lua` (14 testes). Novos arquivos de teste entram na lista `TEST_FILES` do runner. Sem sudo no WSL, o Lua 5.1 foi extraído dos pacotes oficiais do Ubuntu (`apt-get download lua5.1 liblua5.1-0` + `dpkg -x`) em `~/.local/opt/lua51`. Falta: stubs de `UnitClass`/`GetInventoryItemID` e os casos do ranking, que dependem de `H2.1.1` e `H2.1.2`.
 
 ### H2.2 — Informações no tooltip
 O jogador vê o veredito em qualquer tooltip de item.
 
-1. **[Addon] `Tooltip.lua`: hook nos tooltips**
+1. ⬜ `H2.2.1` **[Addon] `Tooltip.lua`: hook nos tooltips**
    - `TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, ...)` quando disponível; senão `HookScript("OnTooltipSetItem")` em `GameTooltip`, `ItemRefTooltip` e `ShoppingTooltip1/2`.
    - Extrai o itemId do link e não adiciona linhas duplicadas se o hook disparar duas vezes.
    - **Aceite:** passar o mouse em itens de bolsa, chat, loot e vendedor aciona o hook, sem erros.
-2. **[Addon] Linhas do veredito**
+2. ⬜ `H2.2.2` **[Addon] Linhas do veredito**
    - Formato: `Forever Endgame BiS · Fury (Completa)`, depois `BiS` ou `#3 de 10 · -2.0%`, depois `Upgrade sobre <item equipado> (+1.5%)` em verde, ou `Abaixo do seu (-0.5%)` em vermelho / `Equipado`.
    - Um item fora da lista da spec não ganha linha (ou ganha uma linha cinza "Fora da lista", configurável).
    - Mostra o encantamento recomendado do slot em uma linha discreta.
    - **Aceite:** com o Lionheart Helm, um Fury Warrior vê "BiS"; com o Eye of Rend equipado, o Fury Visor aparece como upgrade (+0.5%).
-3. **[Addon] Outras specs da classe no tooltip (opcional)**
+3. ⬜ `H2.2.3` **[Addon] Outras specs da classe no tooltip (opcional)**
    - Uma linha por spec da mesma classe em que o item está listado (`Arms: #2`), desligada por padrão.
    - **Aceite:** com a opção ligada, aparecem as outras specs; desligada, só a spec ativa.
 
@@ -173,11 +195,11 @@ O jogador vê o veredito em qualquer tooltip de item.
 ### H3.1 — Base visual própria
 Componentes e tema próprios (sem reaproveitar a skin "Elwynn").
 
-1. **[Addon] `Theme.lua` e `Widgets.lua`**
+1. ⬜ `H3.1.1` **[Addon] `Theme.lua` e `Widgets.lua`**
    - Paleta e fontes próprias; componentes: janela com título e botão de fechar, botão, dropdown, checkbox/toggle, scroll frame e linha de item (ícone + nome + texto à direita).
    - Texturas só do próprio cliente (`Interface\Buttons\...`) ou criadas para o projeto.
    - **Aceite:** um frame de demonstração (`/febis widgets`, removido depois) mostra todos os componentes funcionando.
-2. **[Addon] `UI.lua`: janela principal**
+2. ⬜ `H3.1.2` **[Addon] `UI.lua`: janela principal**
    - Janela movível com posição salva em `ForeverEndgameBiSDB.window`; fecha com ESC (`UISpecialFrames`); tamanho fixo com scroll.
    - Rodapé: "Dados: wowtbc.gg · extraídos em `<ns.Meta.scrapedAt>`".
    - **Aceite:** abre e fecha, lembra a posição depois de `/reload` e fecha com ESC.
@@ -185,13 +207,13 @@ Componentes e tema próprios (sem reaproveitar a skin "Elwynn").
 ### H3.2 — Lista de BiS por slot
 O conteúdo central da janela.
 
-1. **[Addon] Linhas por slot com o BiS**
+1. ⬜ `H3.2.1` **[Addon] Linhas por slot com o BiS**
    - Uma linha por slot, na ordem do site: ícone, nome na cor da qualidade, `source` / `zone` (ex.: "Warchief Rend Blackhand · Blackrock Spire: Upper"), encantamento recomendado e marca "equipado" ou "você tem: #N".
    - **Aceite:** para Fury Warrior (Completa), os 17 slots batem com o site na data da extração.
-2. **[Addon] Alternativas expansíveis**
+2. ⬜ `H3.2.2` **[Addon] Alternativas expansíveis**
    - Clicar na linha expande as alternativas com posição e `delta`; o item equipado fica destacado.
    - **Aceite:** expandir Head mostra as 10 opções do site, na mesma ordem e com os mesmos deltas.
-3. **[Addon] Interações e carregamento de itens**
+3. ⬜ `H3.2.3` **[Addon] Interações e carregamento de itens**
    - Hover mostra o tooltip do jogo (com as linhas do E2); Shift+clique linka no chat; Ctrl+clique abre o provador (`DressUpItemLink`).
    - Itens não carregados usam `ns.RequestItem` e redesenham em `GET_ITEM_INFO_RECEIVED`, sem loop de requisições.
    - **Aceite:** sem nomes "Retrieving item information" persistentes; nenhuma requisição repetida para o mesmo id na sessão.
@@ -199,12 +221,12 @@ O conteúdo central da janela.
 ### H3.3 — Seletores de spec e de lista
 O jogador navega por qualquer classe e spec.
 
-1. **[Addon] Seletor de classe e spec**
+1. ⬜ `H3.3.1` **[Addon] Seletor de classe e spec**
    - Dois dropdowns (classe com cor e ícone, spec com ícone); a janela abre na spec detectada ou no override.
    - Botão "Minha spec" volta para a do personagem. Escolher uma spec da própria classe pergunta se é para salvar como override (resolve Feral Tank, Survival Melee e Shockadin).
    - Com uma spec de outra classe, a marca "equipado" e as comparações ficam ocultas.
    - **Aceite:** dá para ver as 36 specs; o override persiste por personagem e é usado pelo tooltip.
-2. **[Addon] Alternância Completa / Realistic**
+2. ⬜ `H3.3.2` **[Addon] Alternância Completa / Realistic**
    - Toggle no topo da janela, salvo em `ForeverEndgameBiSDB.variant`; dispara `ns.Fire("SETTINGS_CHANGED")`, e o tooltip e as setas acompanham.
    - **Aceite:** alternar muda a lista na hora e o veredito do tooltip segue a variante escolhida.
 
@@ -215,23 +237,23 @@ O jogador navega por qualquer classe e spec.
 **Objetivo:** abrir o addon com um clique ou tecla e ver de relance, nas bolsas, quais itens são upgrade.
 
 ### H4.1 — Botão no minimapa, comando e atalho
-1. **[Addon] `Minimap.lua`: botão arrastável**
+1. ⬜ `H4.1.1` **[Addon] `Minimap.lua`: botão arrastável**
    - Botão em volta do minimapa, posição (ângulo) salva; clique abre e fecha a janela; tooltip com o nome e o atalho. Registra também `AddonCompartmentFunc` no `.toc`.
    - **Aceite:** arrastar e reposicionar persiste; pode ser escondido nas configurações.
-2. **[Addon] `Commands.lua` e `Bindings.xml`**
+2. ⬜ `H4.1.2` **[Addon] `Commands.lua` e `Bindings.xml`**
    - `/febis` (e `/bis` só se nenhum outro addon tiver registrado, já que o Forever Leveling BiS usa `/bis`): sem argumento abre e fecha a janela; também aceita `settings`, `minimap` e `debug`.
    - Key binding "Abrir/fechar Forever Endgame BiS".
    - **Aceite:** os comandos funcionam com o Forever Leveling BiS instalado ao mesmo tempo, sem conflito.
 
 ### H4.2 — Setas de upgrade nas bolsas
-1. **[Addon] `BagMarks.lua`: marcar upgrades**
+1. ⬜ `H4.2.1` **[Addon] `BagMarks.lua`: marcar upgrades**
    - Hook nos frames de bolsa padrão (`ContainerFrame_Update` / `hooksecurefunc`, conforme o cliente) e também no banco.
    - Mostra uma seta verde no canto do slot quando `Ranking.Compare` → `upgrade` para a spec e variante ativas; atualiza em `BAG_UPDATE_DELAYED`, `GEAR_CHANGED`, `SPEC_CHANGED` e `SETTINGS_CHANGED`.
    - Arte da seta própria.
    - **Aceite:** um item listado melhor que o equipado ganha a seta; equipar o item faz a seta sumir; desligar nas configurações remove todas.
 
 ### H4.3 — Configurações
-1. **[Addon] `Options.lua`: painel de opções**
+1. ⬜ `H4.3.1` **[Addon] `Options.lua`: painel de opções**
    - Painel na interface de opções do jogo (`Settings.RegisterCanvasLayoutCategory`, ou `InterfaceOptions_AddCategory` como fallback) e também acessível pela janela.
    - Opções: lista Completa/Realistic, setas nas bolsas, botão no minimapa, linha "Fora da lista" no tooltip, outras specs no tooltip, override de spec.
    - **Aceite:** cada opção persiste após `/reload` e tem efeito imediato.
@@ -243,12 +265,12 @@ O jogador navega por qualquer classe e spec.
 **Objetivo:** qualquer pessoa consegue baixar e instalar o addon a partir do GitHub.
 
 ### H5.1 — Documentação, empacotamento e validação em jogo
-1. **[Repo] README completo**
+1. ⬜ `H5.1.1` **[Repo] README completo**
    - Instalação, screenshots (janela, tooltip, seta), comandos, como atualizar os dados (`scrape.py`), crédito e link ao wowtbc.gg e nota de que o projeto não é afiliado ao Forever Leveling BiS.
    - **Aceite:** um usuário novo instala seguindo só o README.
-2. **[Repo] Empacotamento e release por tag**
+2. ⬜ `H5.1.2` **[Repo] Empacotamento e release por tag**
    - GitHub Actions: em tag `v*`, gera `ForeverEndgameBiS-vX.Y.Z.zip` só com a pasta do addon e publica como Release. Também roda `pytest` e os testes Lua nos PRs.
    - **Aceite:** a tag `v0.1.0` gera um release com um zip instalável.
-3. **[Addon] Checklist de validação em jogo**
+3. ⬜ `H5.1.3` **[Addon] Checklist de validação em jogo**
    - `docs/validacao.md`: testar com 3 classes (Warrior, Druid feral, Priest), as duas variantes, troca de talentos, troca de equipamento, os 17 slots, anéis e trinkets, arma 2H e dual wield, e convivência com o Forever Leveling BiS instalado.
    - **Aceite:** checklist preenchido sem erros de Lua (`/console scriptErrors 1`).

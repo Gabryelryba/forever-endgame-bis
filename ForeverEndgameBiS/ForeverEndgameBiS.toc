@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: Forever Endgame BiS
+## Notes: Level 60 best-in-slot gear for your class and spec, based on the wowtbc.gg BiS lists.
+## Author: Gabryelryba
+## Version: 0.1.0
+## X-License: MIT
+## X-Website: https://github.com/Gabryelryba/forever-endgame-bis
+## SavedVariables: ForeverEndgameBiSDB
+## SavedVariablesPerCharacter: ForeverEndgameBiSChar
+
+Core.lua
