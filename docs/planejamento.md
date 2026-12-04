@@ -244,16 +244,22 @@ Componentes e tema próprios (sem reaproveitar a skin "Elwynn").
 ### H3.2 — Lista de BiS por slot
 O conteúdo central da janela.
 
-1. ⬜ `H3.2.1` **[Addon] Linhas por slot com o BiS**
+1. ✅ `H3.2.1` **[Addon] Linhas por slot com o BiS**
    - Uma linha por slot, na ordem do site: ícone, nome na cor da qualidade, `source` / `zone` (ex.: "Warchief Rend Blackhand · Blackrock Spire: Upper"), encantamento recomendado e marca "equipado" ou "você tem: #N".
    - **Aceite:** para Fury Warrior (Completa), os 17 slots batem com o site na data da extração.
-2. ⬜ `H3.2.2` **[Addon] Alternativas expansíveis**
+2. ✅ `H3.2.2` **[Addon] Alternativas expansíveis**
    - Clicar na linha expande as alternativas com posição e `delta`; o item equipado fica destacado.
    - **Aceite:** expandir Head mostra as 10 opções do site, na mesma ordem e com os mesmos deltas.
-3. ⬜ `H3.2.3` **[Addon] Interações e carregamento de itens**
+3. ✅ `H3.2.3` **[Addon] Interações e carregamento de itens**
    - Hover mostra o tooltip do jogo (com as linhas do E2); Shift+clique linka no chat; Ctrl+clique abre o provador (`DressUpItemLink`).
    - Itens não carregados usam `ns.RequestItem` e redesenham em `GET_ITEM_INFO_RECEIVED`, sem loop de requisições.
    - **Aceite:** sem nomes "Retrieving item information" persistentes; nenhuma requisição repetida para o mesmo id na sessão.
+
+**Notas de execução (H3.2):**
+- Cada linha mostra o **1º da lista ordenada do slot** (`ns.Ranking.Slot`, mesma regra do ranking): um item Premier com `delta` positivo aparece no lugar do BiS do site, e o BiS do site vira `#2`. A janela mostra os slots como o site (`finger1` e `finger2` separados); o tooltip compara anéis e trinkets pelo grupo unido, então a posição pode diferir em 1 ou 2 entre os dois.
+- Situação do personagem (só para a própria classe): `Equipped`, `You: #N`, `You: not listed`, `Empty`. O item equipado ganha fundo verde.
+- Deltas iguais a 0 não são exibidos (janela e tooltip), para não aparecer `+0.0%`.
+- Hover usa `GameTooltip:SetHyperlink("item:<id>")`, que também recebe as linhas do tooltip do addon. Redesenho em `GEAR_CHANGED`, `SPEC_CHANGED`, `SETTINGS_CHANGED` e, agrupado em 0,1 s, em `ITEM_LOADED`.
 
 ### H3.3 — Seletores de spec e de lista
 O jogador navega por qualquer classe e spec.

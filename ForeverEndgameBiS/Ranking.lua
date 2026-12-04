@@ -94,7 +94,11 @@ function Ranking.Index(class, spec, variant)
         cache[cacheKey] = false
         return nil
     end
-    index = { groups = {}, byItem = {} }
+    index = { groups = {}, byItem = {}, slots = {} }
+    -- Listas de um slot só, ordenadas, para a janela (que mostra os slots como o site).
+    for slot in pairs(data.slots) do
+        index.slots[slot] = BuildGroup(data, { key = slot, slots = { slot } })
+    end
     for _, group in ipairs(Ranking.GROUPS) do
         local built = BuildGroup(data, group)
         if built then
@@ -113,6 +117,12 @@ end
 function Ranking.Group(class, spec, variant, groupKey)
     local index = Ranking.Index(class, spec, variant)
     return index and index.groups[groupKey] or nil
+end
+
+-- Lista ordenada de um slot da BiS list (finger1, trinket2...), para exibição.
+function Ranking.Slot(class, spec, variant, slot)
+    local index = Ranking.Index(class, spec, variant)
+    return index and index.slots[slot] or nil
 end
 
 -- Grupo de comparação que contém um slot da BiS list.
