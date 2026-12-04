@@ -306,10 +306,14 @@ O jogador navega por qualquer classe e spec.
    - **Aceite:** um item listado melhor que o equipado ganha a seta; equipar o item faz a seta sumir; desligar nas configurações remove todas.
 
 ### H4.3 — Configurações
-1. ⬜ `H4.3.1` **[Addon] `Options.lua`: painel de opções**
+1. ✅ `H4.3.1` **[Addon] `Options.lua`: painel de opções**
    - Painel na interface de opções do jogo (`Settings.RegisterCanvasLayoutCategory`, ou `InterfaceOptions_AddCategory` como fallback) e também acessível pela janela.
    - Opções: lista Completa/Realistic, setas nas bolsas, botão no minimapa, linha "Fora da lista" no tooltip, outras specs no tooltip, override de spec.
    - **Aceite:** cada opção persiste após `/reload` e tem efeito imediato.
+
+**Notas de execução (H4.3):**
+- `Options.lua` registra o painel com `Settings.RegisterCanvasLayoutCategory` + `Settings.RegisterAddOnCategory`, com fallback para `InterfaceOptions_AddCategory`. Abre por `/febis settings`, pelo clique direito no minimapa ou na lista de addons das opções do jogo.
+- Opções: lista `Full/Realistic`, spec (`Automatic (talents)` ou uma spec fixa da classe), setas nas bolsas, botão do minimapa, linha "fora da lista" no tooltip e posição nas outras specs. Tudo salva na hora e dispara `SETTINGS_CHANGED`.
 
 ---
 
