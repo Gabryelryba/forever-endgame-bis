@@ -186,7 +186,6 @@ Uma API interna única que a UI, o tooltip e as setas usam.
    - **Aceite:** todos os casos passam localmente (Lua 5.1 no WSL: `sudo apt install lua5.1`).
    - **Notas de execução:** a base foi adiantada no PR #1 (`H1.1.2`) para testar o Core: `tests/run.lua` (runner), `tests/wow_stubs.lua` (stubs de `CreateFrame`, `DEFAULT_CHAT_FRAME`, `C_AddOns`, `C_Item`, `geterrorhandler`) e `tests/test_core.lua` (14 testes). Novos arquivos de teste entram na lista `TEST_FILES` do runner. Sem sudo no WSL, o Lua 5.1 foi extraído dos pacotes oficiais do Ubuntu (`apt-get download lua5.1 liblua5.1-0` + `dpkg -x`) em `~/.local/opt/lua51`. Concluído no PR de `H2.1`: stubs de personagem (`UnitClass`, talentos, `GetInventoryItemID`), `M.LoadAddon`/`M.Login` e `tests/test_ranking.lua` com todos os casos do card (15 testes, listas falsas e estáveis).
 
-
 **Notas de execução (H2.1):**
 - `Ranking.lua` pontua cada item pelo `delta` (slots `order="delta"`) ou por `-posição` (slots `order="position"`) e ordena de forma estável (empate mantém a ordem do site). Por isso um item "Premier" com `delta` +1.5 fica em 1º, acima do BiS listado pelo site.
 - Grupos de comparação em `Ranking.GROUPS`: `finger` (finger1+finger2) e `trinket` (trinket1+trinket2) unidos; os demais 1:1. Se um dos slots do grupo não tem delta, o grupo inteiro usa posição.
@@ -264,14 +263,19 @@ O conteúdo central da janela.
 ### H3.3 — Seletores de spec e de lista
 O jogador navega por qualquer classe e spec.
 
-1. ⬜ `H3.3.1` **[Addon] Seletor de classe e spec**
+1. ✅ `H3.3.1` **[Addon] Seletor de classe e spec**
    - Dois dropdowns (classe com cor e ícone, spec com ícone); a janela abre na spec detectada ou no override.
    - Botão "Minha spec" volta para a do personagem. Escolher uma spec da própria classe pergunta se é para salvar como override (resolve Feral Tank, Survival Melee e Shockadin).
    - Com uma spec de outra classe, a marca "equipado" e as comparações ficam ocultas.
    - **Aceite:** dá para ver as 30 specs; o override persiste por personagem e é usado pelo tooltip.
-2. ⬜ `H3.3.2` **[Addon] Alternância Completa / Realistic**
+2. ✅ `H3.3.2` **[Addon] Alternância Completa / Realistic**
    - Toggle no topo da janela, salvo em `ForeverEndgameBiSDB.variant`; dispara `ns.Fire("SETTINGS_CHANGED")`, e o tooltip e as setas acompanham.
    - **Aceite:** alternar muda a lista na hora e o veredito do tooltip segue a variante escolhida.
+
+**Notas de execução (H3.3):**
+- `UIControls.lua`: dropdown de classe (cor da classe), dropdown de spec, botão `My spec` (só aparece vendo outra spec), alternador `Full | Realistic` e linha `Your spec: <spec> (from talents | saved | default, pick yours)`.
+- Escolher outra spec da própria classe abre um `StaticPopup` ("Use <spec> as your spec for tooltips and bag arrows?"). Com override salvo aparece o botão `Use talents`, que volta à detecção automática.
+- Ao trocar de classe, a janela abre na 1ª spec da classe na ordem do site.
 
 ---
 

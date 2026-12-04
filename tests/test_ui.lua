@@ -1,6 +1,6 @@
 local stubs = require("wow_stubs")
 
-local MODULES = { "Player", "Equipped", "Ranking", "Tooltip", "Commands", "Theme", "Widgets", "UI" }
+local MODULES = { "Player", "Equipped", "Ranking", "Tooltip", "Commands", "Theme", "Widgets", "UI", "UIControls" }
 
 local function Equal(actual, expected, label)
     if actual ~= expected then
@@ -86,6 +86,10 @@ local FAKE = {
 local function StartList(opts)
     local ns, state = Start(opts)
     ns.BisLists = FAKE
+    ns.SpecList = {
+        { class = "WARRIOR", specs = { { key = "arms", name = "Arms" }, { key = "fury", name = "Fury" } } },
+        { class = "MAGE", specs = { { key = "frost", name = "Frost" } } },
+    }
     ns.Items = {
         [100] = { name = "Lionheart Helm", source = "Blacksmithing", sourceType = "Crafted" },
         [101] = { name = "Premier Helm", source = "Honor Vendor" },
@@ -188,6 +192,76 @@ T["troca de equipamento redesenha a janela aberta"] = function()
     state.inventory[2] = 110
     stubs.FireEvent(state, "PLAYER_EQUIPMENT_CHANGED", 2)
     Equal(Rows(state, 38)[2].right:GetText(), "Equipped", "depois")
+end
+
+-- Seletores ---------------------------------------------------------------
+
+local function Controls(ns)
+    return ns.UI.Frame().controls
+end
+
+local function Pick(dropdown, value)
+    for i, item in ipairs(dropdown.items) do
+        if item.value == value then
+            stubs.Click(dropdown) -- abre
+            stubs.Click(dropdown.menu.rows[i])
+            return
+        end
+    end
+    error("valor ausente no dropdown: " .. tostring(value))
+end
+
+T["abre na spec do personagem"] = function()
+    local ns = StartList()
+    ns.UI.Show()
+    local c = Controls(ns)
+    Equal(c.classDropdown.value, "WARRIOR", "classe")
+    Equal(c.specDropdown.value, "fury", "spec")
+    assert(c.info:GetText():find("Fury", 1, true) and c.info:GetText():find("from talents", 1, true), c.info:GetText())
+    Equal(c.mine.shown, false, "sem botão Minha spec")
+    Equal(#c.classDropdown.items, #ns.SpecList, "classes")
+end
+
+T["outra classe mostra a lista dela e o botão Minha spec volta"] = function()
+    local ns, state = StartList()
+    ns.UI.Show()
+    local c = Controls(ns)
+    Pick(c.classDropdown, "MAGE")
+    Equal(ns.UI.view.class, "MAGE", "view")
+    Equal(c.specDropdown.value, "frost", "1ª spec do mago na lista falsa")
+    Equal(c.mine.shown, true, "botão visível")
+    Equal(Rows(state, 38)[1].itemId, 500, "lista do mago")
+    stubs.Click(c.mine)
+    Equal(ns.UI.view, nil, "voltou")
+    Equal(c.classDropdown.value, "WARRIOR", "classe do personagem")
+end
+
+T["spec da própria classe pergunta se salva como override"] = function()
+    local ns, state = StartList()
+    ns.UI.Show()
+    Pick(Controls(ns).specDropdown, "arms")
+    Equal(state.popup.which, "FOREVERENDGAMEBIS_SET_SPEC", "popup")
+    Equal(state.popup.data, "arms", "dados")
+    StaticPopupDialogs.FOREVERENDGAMEBIS_SET_SPEC.OnAccept(nil, "arms")
+    Equal(ns.char.specOverride, "arms", "override salvo")
+    Equal(ns.Player.Get().spec, "arms", "spec do personagem")
+    local c = Controls(ns)
+    Equal(c.auto.shown, true, "botão Use talents")
+    stubs.Click(c.auto)
+    Equal(ns.char.specOverride, false, "override removido")
+    Equal(ns.Player.Get().spec, "fury", "volta aos talentos")
+end
+
+T["alternar Full/Realistic salva e redesenha"] = function()
+    local ns, state = StartList()
+    ns.UI.Show()
+    local c = Controls(ns)
+    local fired = false
+    ns.On("SETTINGS_CHANGED", function() fired = true end)
+    stubs.Click(c.variant.buttons[2])
+    Equal(ns.db.variant, "realistic", "salvo")
+    Equal(fired, true, "SETTINGS_CHANGED")
+    Equal(Rows(state, 38)[1].itemId, 102, "lista realistic")
 end
 
 return T

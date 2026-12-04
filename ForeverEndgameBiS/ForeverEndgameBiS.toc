@@ -24,3 +24,4 @@ Commands.lua
 Theme.lua
 Widgets.lua
 UI.lua
+UIControls.lua
