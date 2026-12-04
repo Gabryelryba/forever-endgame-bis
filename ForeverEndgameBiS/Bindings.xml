@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="FOREVERENDGAMEBIS_TOGGLE" header="FOREVERENDGAMEBIS">
+        ForeverEndgameBiS_Toggle()
+    </Binding>
+</Bindings>

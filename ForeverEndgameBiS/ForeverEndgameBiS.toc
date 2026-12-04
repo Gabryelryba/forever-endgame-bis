@@ -7,6 +7,8 @@
 ## X-Website: https://github.com/Gabryelryba/forever-endgame-bis
 ## SavedVariables: ForeverEndgameBiSDB
 ## SavedVariablesPerCharacter: ForeverEndgameBiSChar
+## IconTexture: Interface\Icons\INV_Helmet_36
+## AddonCompartmentFunc: ForeverEndgameBiS_OnAddonCompartmentClick
 
 Core.lua
 
@@ -25,3 +27,4 @@ Theme.lua
 Widgets.lua
 UI.lua
 UIControls.lua
+Minimap.lua
