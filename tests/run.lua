@@ -10,6 +10,7 @@ local TEST_FILES = {
     "tests/test_player.lua",
     "tests/test_ranking.lua",
     "tests/test_tooltip.lua",
+    "tests/test_ui.lua",
 }
 
 local passed, failed = 0, 0

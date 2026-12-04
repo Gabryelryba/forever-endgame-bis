@@ -10,19 +10,25 @@ function M.Install(opts)
         AddMessage = function(_, msg) table.insert(state.chat, msg) end,
     }
 
-    CreateFrame = function()
-        local frame = { scripts = {} }
-        function frame:RegisterEvent(event)
-            if opts.unknownEvents and opts.unknownEvents[event] then
-                error("Attempt to register unknown event \"" .. event .. "\"")
-            end
-            state.registered[event] = true
-        end
-        function frame:UnregisterEvent(event) state.registered[event] = nil end
-        function frame:SetScript(name, fn) self.scripts[name] = fn end
+    state.unknownEvents = opts.unknownEvents
+    CreateFrame = function(kind, name, parent)
+        local frame = M.NewWidget(state, kind, parent)
+        if name then _G[name] = frame end
         table.insert(state.frames, frame)
         return frame
     end
+    UIParent = M.NewWidget(state, "Frame")
+    UISpecialFrames = {}
+    RAID_CLASS_COLORS = nil
+    GameTooltip = M.NewWidget(state, "GameTooltip")
+    ItemRefTooltip = M.NewWidget(state, "GameTooltip")
+    StaticPopupDialogs = {}
+    StaticPopup_Show = function(which, a, b, data) state.popup = { which = which, data = data } end
+    ChatEdit_InsertLink = function(link) state.insertedLink = link; return true end
+    DressUpItemLink = function(link) state.dressedLink = link end
+    IsShiftKeyDown = function() return state.shift end
+    IsControlKeyDown = function() return state.ctrl end
+    C_Timer = { After = function(_, fn) fn() end }
 
     geterrorhandler = function()
         return function(err) table.insert(state.errors, err) end
@@ -68,6 +74,79 @@ function M.Install(opts)
     SlashCmdList = {}
 
     return state
+end
+
+-- Widget falso: aceita qualquer método. Setters comuns guardam o valor, getters
+-- devolvem o que foi guardado, e métodos desconhecidos não fazem nada.
+local Widget = {}
+
+function Widget:SetScript(name, fn) self.scripts[name] = fn end
+function Widget:GetScript(name) return self.scripts[name] end
+function Widget:HookScript(name, fn)
+    local old = self.scripts[name]
+    self.scripts[name] = function(...) if old then old(...) end fn(...) end
+end
+function Widget:RegisterEvent(event)
+    if self.state.unknownEvents and self.state.unknownEvents[event] then
+        error("Attempt to register unknown event \"" .. event .. "\"")
+    end
+    self.state.registered[event] = true
+end
+function Widget:UnregisterEvent(event) self.state.registered[event] = nil end
+function Widget:Show()
+    local was = self.shown
+    self.shown = true
+    if not was and self.scripts.OnShow then self.scripts.OnShow(self) end
+end
+function Widget:Hide()
+    local was = self.shown
+    self.shown = false
+    if was and self.scripts.OnHide then self.scripts.OnHide(self) end
+end
+function Widget:SetShown(value) if value then self:Show() else self:Hide() end end
+function Widget:IsShown() return self.shown end
+function Widget:IsVisible() return self.shown end
+function Widget:SetText(text) self.text = text end
+function Widget:GetText() return self.text end
+function Widget:SetTextColor(r, g, b) self.textColor = { r, g, b } end
+function Widget:SetSize(w, h) self.width, self.height = w, h end
+function Widget:SetWidth(w) self.width = w end
+function Widget:SetHeight(h) self.height = h end
+function Widget:GetWidth() return self.width or 0 end
+function Widget:GetHeight() return self.height or 0 end
+function Widget:SetPoint(...) self.points[#self.points + 1] = { ... } end
+function Widget:ClearAllPoints() self.points = {} end
+function Widget:GetPoint(i) local p = self.points[i or 1]; if p then return unpack(p) end end
+function Widget:SetVerticalScroll(v) self.scroll = v end
+function Widget:GetVerticalScroll() return self.scroll or 0 end
+function Widget:GetParent() return self.parent end
+function Widget:SetTexture(t) self.texture = t end
+function Widget:GetTexture() return self.texture end
+function Widget:NumLines() return #self.lines end
+function Widget:AddLine(text) self.lines[#self.lines + 1] = text end
+function Widget:AddDoubleLine(l, r) self.lines[#self.lines + 1] = l .. " | " .. r end
+function Widget:SetOwner() self.lines = {} end
+function Widget:SetHyperlink(link) self.hyperlink = link end
+function Widget:CreateTexture() return M.NewWidget(self.state, "Texture", self) end
+function Widget:CreateFontString() return M.NewWidget(self.state, "FontString", self) end
+
+local function Noop() end
+
+function M.NewWidget(state, kind, parent)
+    local w = { state = state, kind = kind, parent = parent, scripts = {}, points = {}, lines = {}, shown = true }
+    if kind == "Frame" or kind == "Button" or kind == "ScrollFrame" or kind == "GameTooltip" then
+        w.shown = true
+    end
+    return setmetatable(w, { __index = function(_, key)
+        return Widget[key] or Noop
+    end })
+end
+
+-- Simula um clique num botão falso.
+function M.Click(widget, button)
+    local fn = widget.scripts.OnClick
+    assert(fn, "widget sem OnClick")
+    fn(widget, button or "LeftButton")
 end
 
 -- Carrega o addon como o .toc: Core, dados e os módulos pedidos, com o mesmo ns.

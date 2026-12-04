@@ -226,14 +226,20 @@ O jogador vê o veredito em qualquer tooltip de item.
 ### H3.1 — Base visual própria
 Componentes e tema próprios (sem reaproveitar a skin "Elwynn").
 
-1. ⬜ `H3.1.1` **[Addon] `Theme.lua` e `Widgets.lua`**
+1. ✅ `H3.1.1` **[Addon] `Theme.lua` e `Widgets.lua`**
    - Paleta e fontes próprias; componentes: janela com título e botão de fechar, botão, dropdown, checkbox/toggle, scroll frame e linha de item (ícone + nome + texto à direita).
    - Texturas só do próprio cliente (`Interface\Buttons\...`) ou criadas para o projeto.
    - **Aceite:** um frame de demonstração (`/febis widgets`, removido depois) mostra todos os componentes funcionando.
-2. ⬜ `H3.1.2` **[Addon] `UI.lua`: janela principal**
+2. ✅ `H3.1.2` **[Addon] `UI.lua`: janela principal**
    - Janela movível com posição salva em `ForeverEndgameBiSDB.window`; fecha com ESC (`UISpecialFrames`); tamanho fixo com scroll.
    - Rodapé: "Dados: wowtbc.gg · extraídos em `<ns.Meta.scrapedAt>`".
    - **Aceite:** abre e fecha, lembra a posição depois de `/reload` e fecha com ESC.
+
+**Notas de execução (H3.1):**
+- `Theme.lua`: paleta escura e plana com dourado de destaque; só texturas sólidas (`SetColorTexture`) e fontes padrão do cliente. Nenhuma textura do Forever Leveling BiS.
+- `Widgets.lua`: `Panel`, `Window` (borda de 1 px sem `BackdropTemplate`, título arrastável, botão de fechar, ESC via `UISpecialFrames`, posição salva em `ns.db.window`), `Button`, `Toggle` (segmentado), `Checkbox`, `Dropdown` próprio (sem `UIDropDownMenu`), `Scroll` (roda do mouse + barra fina) e `ItemRow`.
+- O frame de demonstração `/febis widgets` do card não foi criado: os componentes ficam cobertos pelos testes da janela (`tests/test_ui.lua`, com widgets falsos em `tests/wow_stubs.lua`).
+- `UI.lua` nesta etapa: janela 470×600 com rodapé `Data: wowtbc.gg · scraped <data> · v<versão>`, `/febis` (sem argumento) abre/fecha.
 
 ### H3.2 — Lista de BiS por slot
 O conteúdo central da janela.
