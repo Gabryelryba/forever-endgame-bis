@@ -299,11 +299,17 @@ O jogador navega por qualquer classe e spec.
 - Comando: só `/febis` (ver notas de `H1.3`).
 
 ### H4.2 — Setas de upgrade nas bolsas
-1. ⬜ `H4.2.1` **[Addon] `BagMarks.lua`: marcar upgrades**
+1. ✅ `H4.2.1` **[Addon] `BagMarks.lua`: marcar upgrades**
    - Hook nos frames de bolsa padrão (`ContainerFrame_Update` / `hooksecurefunc`, conforme o cliente) e também no banco.
    - Mostra uma seta verde no canto do slot quando `Ranking.Compare` → `upgrade` para a spec e variante ativas; atualiza em `BAG_UPDATE_DELAYED`, `GEAR_CHANGED`, `SPEC_CHANGED` e `SETTINGS_CHANGED`.
    - Arte da seta própria.
    - **Aceite:** um item listado melhor que o equipado ganha a seta; equipar o item faz a seta sumir; desligar nas configurações remove todas.
+
+**Notas de execução (H4.2):**
+- Hook nos frames de bolsa modernos do cliente (`ContainerFrameCombinedBags`/`ContainerFrameN` com `UpdateItems` + `EnumerateValidItems`), com fallback para `ContainerFrame_Update`, e em `BankFrameItemButton_Update` para o banco. Links via `C_Container.GetContainerItemLink`.
+- A seta é a textura `Interface\Buttons\UI-MicroStream-Green` do próprio cliente, invertida para apontar para cima, no canto superior direito do slot. **Validar o visual em jogo.**
+- Só as bolsas padrão do jogo: addons de bolsa (Baganator, Bagnon etc.) ficam fora do escopo.
+- Repinta em `GEAR_CHANGED`, `SPEC_CHANGED`, `SETTINGS_CHANGED` e `ITEM_LOADED`; as próprias bolsas repintam ao mudar de conteúdo.
 
 ### H4.3 — Configurações
 1. ✅ `H4.3.1` **[Addon] `Options.lua`: painel de opções**
