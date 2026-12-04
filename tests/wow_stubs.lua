@@ -50,7 +50,44 @@ function M.Install(opts)
     ForeverEndgameBiSChar = opts.char
     _G.ForeverEndgameBiS = nil
 
+    -- Personagem: opts.class = "WARRIOR", opts.talents = {pontos por aba},
+    -- opts.specialization = índice estilo Retail, opts.inventory = {[invSlot] = itemId}.
+    state.class = opts.class or "WARRIOR"
+    state.talents = opts.talents
+    state.specialization = opts.specialization
+    state.inventory = opts.inventory or {}
+    UnitClass = function() return state.class:sub(1, 1) .. state.class:sub(2):lower(), state.class end
+    GetTalentTabInfo = function(tab)
+        if not state.talents then return nil end
+        return "Tab" .. tab, "icon", state.talents[tab] or 0, "file"
+    end
+    GetSpecialization = opts.specialization ~= nil and function() return state.specialization end or nil
+    GetNumSpecializations = opts.numSpecializations and function() return opts.numSpecializations end or nil
+    C_SpecializationInfo = nil
+    GetInventoryItemID = function(_, inv) return state.inventory[inv] end
+    SlashCmdList = {}
+
     return state
+end
+
+-- Carrega o addon como o .toc: Core, dados e os módulos pedidos, com o mesmo ns.
+local DATA_FILES = { "Meta", "BisLists", "Items", "Enchants", "Overrides" }
+function M.LoadAddon(modules, ns)
+    ns = ns or {}
+    M.LoadAddonFile("ForeverEndgameBiS/Core.lua", ns)
+    for _, name in ipairs(DATA_FILES) do
+        M.LoadAddonFile("ForeverEndgameBiS/Data/" .. name .. ".lua", ns)
+    end
+    for _, name in ipairs(modules or {}) do
+        M.LoadAddonFile("ForeverEndgameBiS/" .. name .. ".lua", ns)
+    end
+    return ns
+end
+
+-- ADDON_LOADED + PLAYER_LOGIN.
+function M.Login(state)
+    M.FireEvent(state, "ADDON_LOADED", "ForeverEndgameBiS")
+    M.FireEvent(state, "PLAYER_LOGIN")
 end
 
 -- Carrega um arquivo do addon como o cliente faz: chunk(addonName, ns).
