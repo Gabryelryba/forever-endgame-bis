@@ -21,3 +21,6 @@ Equipped.lua
 Ranking.lua
 Tooltip.lua
 Commands.lua
+Theme.lua
+Widgets.lua
+UI.lua
