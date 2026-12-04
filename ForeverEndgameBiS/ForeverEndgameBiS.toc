@@ -28,3 +28,4 @@ Widgets.lua
 UI.lua
 UIControls.lua
 Minimap.lua
+Options.lua
