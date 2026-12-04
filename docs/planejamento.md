@@ -144,15 +144,22 @@ Repositório público criado e um addon vazio que carrega no WoW Forever sem err
 ### H1.3 — Detecção de personagem e equipamento
 O addon sabe quem é o personagem e o que ele veste.
 
-1. ⬜ `H1.3.1` **[Addon] `Player.lua`: classe e spec**
+1. ✅ `H1.3.1` **[Addon] `Player.lua`: classe e spec**
    - Classe via `UnitClass("player")`; spec pela aba com mais pontos (`GetTalentTabInfo`), mapeada para o `specKey`.
    - Specs ambíguas: Druid aba Feral → `feral-dps` por padrão; Hunter Survival → `survival`; Paladin Retribution → `retribution`. O override manual fica em `ForeverEndgameBiSChar.specOverride`.
    - Recalcula em `PLAYER_TALENT_UPDATE`, `CHARACTER_POINTS_CHANGED` e `ACTIVE_TALENT_GROUP_CHANGED` (se existir) e dispara `ns.Fire("SPEC_CHANGED")`.
    - **Aceite:** `/febis debug` mostra classe, spec detectada e override; trocar talentos atualiza sem `/reload`.
-2. ⬜ `H1.3.2` **[Addon] `Equipped.lua`: leitura do equipamento**
+2. ✅ `H1.3.2` **[Addon] `Equipped.lua`: leitura do equipamento**
    - Mapeia os slots da lista para os inventory slots (`INVSLOT_HEAD`... `INVSLOT_RANGED`; `finger1/2` → 11/12; `trinket1/2` → 13/14).
    - `ns.Equipped.Get(slot)` → itemId; cache invalidado em `PLAYER_EQUIPMENT_CHANGED`, que dispara `ns.Fire("GEAR_CHANGED")`.
    - **Aceite:** `/febis debug` lista o item equipado em cada slot; trocar um item atualiza na hora.
+
+**Notas de execução (H1.3):**
+- O Forever Leveling BiS registra que o WoW Forever "não tem API que informe a spec" e que o cliente usa o sistema de talentos estilo Retail. Por isso a detecção tenta, nesta ordem: `GetSpecialization()` (estilo Retail; druida com 4 specs separa `feral-tank`), depois os pontos por aba (`GetTalentTabInfo`, aceitando as duas assinaturas conhecidas) e, se nada funcionar, cai na 1ª spec do site com `source="default"`. **Validar em jogo** qual método responde: `/febis debug` mostra `detected ... via <método>`.
+- Eventos ouvidos: `PLAYER_TALENT_UPDATE`, `CHARACTER_POINTS_CHANGED`, `ACTIVE_TALENT_GROUP_CHANGED`, `ACTIVE_COMBAT_CONFIG_CHANGED` e `PLAYER_SPECIALIZATION_CHANGED` (os que o cliente não conhece são ignorados).
+- O override fica em `ForeverEndgameBiSChar.specOverride` (`false` = automático), definido por `ns.Player.SetOverride`.
+- Slots e inventory slots ficaram em `ns.SLOTS` (`Equipped.lua`), compartilhado com a UI.
+- `Commands.lua` foi criado já aqui (com `/febis debug` e um registro de subcomandos); `H4.1.2` só acrescenta os outros subcomandos. Decidido usar **só `/febis`**: registrar `/bis` depois do carregamento não funciona de forma confiável e conflita com o Forever Leveling BiS.
 
 ---
 
