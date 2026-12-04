@@ -197,18 +197,25 @@ Uma API interna única que a UI, o tooltip e as setas usam.
 ### H2.2 — Informações no tooltip
 O jogador vê o veredito em qualquer tooltip de item.
 
-1. ⬜ `H2.2.1` **[Addon] `Tooltip.lua`: hook nos tooltips**
+1. ✅ `H2.2.1` **[Addon] `Tooltip.lua`: hook nos tooltips**
    - `TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, ...)` quando disponível; senão `HookScript("OnTooltipSetItem")` em `GameTooltip`, `ItemRefTooltip` e `ShoppingTooltip1/2`.
    - Extrai o itemId do link e não adiciona linhas duplicadas se o hook disparar duas vezes.
    - **Aceite:** passar o mouse em itens de bolsa, chat, loot e vendedor aciona o hook, sem erros.
-2. ⬜ `H2.2.2` **[Addon] Linhas do veredito**
+2. ✅ `H2.2.2` **[Addon] Linhas do veredito**
    - Formato: `Forever Endgame BiS · Fury (Completa)`, depois `BiS` ou `#3 de 10 · -2.0%`, depois `Upgrade sobre <item equipado> (+1.5%)` em verde, ou `Abaixo do seu (-0.5%)` em vermelho / `Equipado`.
    - Um item fora da lista da spec não ganha linha (ou ganha uma linha cinza "Fora da lista", configurável).
    - Mostra o encantamento recomendado do slot em uma linha discreta.
    - **Aceite:** com o Lionheart Helm, um Fury Warrior vê "BiS"; com o Eye of Rend equipado, o Fury Visor aparece como upgrade (+0.5%).
-3. ⬜ `H2.2.3` **[Addon] Outras specs da classe no tooltip (opcional)**
+3. ✅ `H2.2.3` **[Addon] Outras specs da classe no tooltip (opcional)**
    - Uma linha por spec da mesma classe em que o item está listado (`Arms: #2`), desligada por padrão.
    - **Aceite:** com a opção ligada, aparecem as outras specs; desligada, só a spec ativa.
+
+**Notas de execução (H2.2):**
+- Textos em inglês (interface sem localização): `Endgame BiS | <Spec> · Full/Realistic`, `Best in slot` ou `#N of M · -x.x%`, `Upgrade over <item> (+x.x%)`, `Upgrade: slot is empty`, `Upgrade: <item> is not on the list`, `Same rank as <item>`, `Below <item> (-x.x%)`, `Equipped`, `Enchant: <nome>`. Em listas por posição, o ganho aparece em posições (`+2 positions`).
+- O hook vale só para `GameTooltip` e `ItemRefTooltip`. Os tooltips de comparação (`ShoppingTooltip1/2`) ficaram de fora, ao contrário do card, para não repetir o bloco ao lado do item sob o mouse.
+- Hook instalado um frame depois do login (`C_Timer.After(0)`), para o bloco ficar abaixo das linhas de outros addons. Erros no hook são reportados uma vez só.
+- O tooltip é refeito a cada atualização (bolsas a cada ~0,2 s), então não há trava permanente por item: a proteção só evita duas inserções no mesmo preenchimento.
+- `ns.Tooltip.Lines(itemId, ctx)` devolve as linhas sem tocar na UI (testável e reaproveitável).
 
 ---
 
