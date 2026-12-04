@@ -1,0 +1,84 @@
+# Validação em jogo — Forever Endgame BiS
+
+Checklist da revisão dentro do WoW Forever (card `H5.1.3`). Antes de começar:
+
+1. Rode `tools\link-addon.ps1` (ou copie a pasta `ForeverEndgameBiS` para `Interface\AddOns`).
+2. No jogo: `/console scriptErrors 1` e `/reload`.
+3. Anote em cada item: ✅ ok, ❌ problema (com print ou descrição), ➖ não se aplica.
+
+Personagens sugeridos: **Warrior Fury**, **Druid Feral** e **Priest** (ou outro healer), todos nível 60.
+
+## 1. Carregamento (`H1.1.2`)
+
+- [ ] O addon aparece na lista de AddOns como "Forever Endgame BiS", com ícone.
+- [ ] Ao logar, aparece `Forever Endgame BiS: v0.1.0 loaded.` no chat.
+- [ ] Nenhum erro de Lua no login nem no `/reload`.
+- [ ] Convivência: com o Forever Leveling BiS ligado ao mesmo tempo, os dois funcionam e `/bis` continua sendo dele.
+
+## 2. Spec e equipamento (`H1.3`)
+
+- [ ] `/febis debug` mostra a classe certa.
+- [ ] Anotar o que aparece em `detected ... via ...`: método `specialization`, `talents` ou `nil` (o cliente não informou).
+- [ ] A spec detectada bate com os talentos. Se aparecer `source default`, a detecção não funcionou neste cliente.
+- [ ] Trocar talentos (ou trocar o conjunto ativo) atualiza a spec sem `/reload`.
+- [ ] `/febis debug` lista o item de cada slot; trocar um item atualiza na hora.
+
+## 3. Tooltip (`H2.2`)
+
+- [ ] Passar o mouse num item da lista mostra o bloco `Endgame BiS | <Spec> · Full`.
+- [ ] Item BiS mostra `Best in slot`; alternativa mostra `#N of M` e o delta.
+- [ ] Veredito certo contra o equipado: `Upgrade over ...`, `Below ...`, `Equipped`, `Upgrade: slot is empty`.
+- [ ] Anéis e trinkets comparam com o pior dos dois equipados.
+- [ ] Funciona em: bolsa, link no chat, janela de loot, vendedor e painel do personagem.
+- [ ] Os tooltips de comparação (ao lado) não repetem o bloco.
+- [ ] Holy Paladin (lista sem delta): mostra só a posição, sem %.
+
+## 4. Janela (`H3`)
+
+- [ ] `/febis` abre e fecha; ESC fecha; arrastar pela barra move; a posição continua depois de `/reload`.
+- [ ] Os 17 slots de uma spec batem com o wowtbc.gg (lembrete: um item Premier com delta positivo aparece no lugar do BiS do site).
+- [ ] Clicar numa linha expande e recolhe as alternativas; o equipado fica com fundo verde.
+- [ ] Hover numa linha mostra o tooltip do item com as linhas do addon.
+- [ ] Shift+clique linka no chat; Ctrl+clique abre o provador.
+- [ ] Nomes e ícones carregam (sem "Retrieving item information" que não some).
+- [ ] Seletor de classe: dá para ver as 30 specs; outra classe não mostra a situação do personagem.
+- [ ] Escolher outra spec da própria classe pergunta se deve salvar; `Use talents` volta ao automático.
+- [ ] Druid Feral: salvar `Feral Tank` muda a lista, o tooltip e as setas.
+- [ ] `Full | Realistic` muda a lista na hora, e o tooltip segue.
+- [ ] Rodapé mostra `Data: wowtbc.gg · scraped <data>`.
+
+## 5. Minimapa, comandos e atalho (`H4.1`)
+
+- [ ] O botão aparece no minimapa; clique esquerdo abre a janela; clique direito abre as configurações.
+- [ ] Arrastar move o botão em volta do minimapa e a posição continua depois de `/reload`.
+- [ ] `/febis minimap` esconde e mostra.
+- [ ] O compartimento de addons (se o cliente tiver) abre a janela.
+- [ ] Menu de teclas: em "Forever Endgame BiS", definir uma tecla para "Open or close the window" e testar.
+
+## 6. Setas nas bolsas (`H4.2`)
+
+- [ ] Um item da lista melhor que o equipado ganha a seta verde no canto do slot.
+- [ ] Visual da seta: textura, tamanho e posição estão bons? (anotar se precisa trocar)
+- [ ] Equipar o item faz a seta sumir; desequipar faz voltar.
+- [ ] Desligar "Upgrade arrows on bag items" remove todas.
+- [ ] Banco: as setas aparecem nos slots do banco.
+- [ ] Bolsa combinada (se usar) também mostra as setas.
+
+## 7. Configurações (`H4.3`)
+
+- [ ] O painel aparece nas opções do jogo (aba de addons) e abre por `/febis settings`.
+- [ ] Cada opção tem efeito na hora e continua depois de `/reload`.
+- [ ] "Tooltip: note endgame items that are not on your list" mostra `Not on the <Spec> list`.
+- [ ] "Tooltip: show the item's rank for your other specs" mostra as outras specs.
+
+## Resultado
+
+| Seção | Resultado | Observações |
+|---|---|---|
+| 1. Carregamento | | |
+| 2. Spec e equipamento | | |
+| 3. Tooltip | | |
+| 4. Janela | | |
+| 5. Minimapa, comandos e atalho | | |
+| 6. Setas nas bolsas | | |
+| 7. Configurações | | |
