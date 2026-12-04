@@ -29,3 +29,4 @@ UI.lua
 UIControls.lua
 Minimap.lua
 Options.lua
+BagMarks.lua
