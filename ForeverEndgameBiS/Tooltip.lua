@@ -20,7 +20,7 @@ end
 
 local function DeltaText(result)
     if result.mode ~= "delta" or result.delta == nil then return nil end
-    if result.isBis and result.delta == 0 then return nil end
+    if result.delta == 0 then return nil end
     return Percent(result.delta)
 end
 

@@ -137,8 +137,11 @@ function M.NewWidget(state, kind, parent)
     if kind == "Frame" or kind == "Button" or kind == "ScrollFrame" or kind == "GameTooltip" then
         w.shown = true
     end
+    -- Só nomes de método (com maiúscula) caem no Noop; campos ausentes ficam nil.
     return setmetatable(w, { __index = function(_, key)
-        return Widget[key] or Noop
+        if Widget[key] then return Widget[key] end
+        if type(key) == "string" and key:match("^%u") then return Noop end
+        return nil
     end })
 end
 
