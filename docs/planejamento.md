@@ -20,17 +20,30 @@ Sugestão: depois do repositório criado, rodar `plan-flow` para gerar um `proje
 
 ## Status
 
-Legenda: ⬜ pendente · 🔄 em andamento · 🔍 em PR (aguardando revisão/merge ou validação em jogo) · ✅ concluído
+Legenda: ⬜ pendente · 🔄 em andamento · 🔍 em PR ou aguardando outra etapa · ✅ concluído (código mesclado na `main`)
 
-Ao mudar o status de um card, atualize o ícone na sub-tarefa e a tabela abaixo. Desvios do que estava planejado ficam registrados no próprio card, numa linha **Notas de execução**.
+Coluna **Jogo**: validação dentro do WoW Forever pelo checklist [docs/validacao.md](validacao.md). Fica ⏳ até a revisão em jogo; ➖ quando não se aplica.
 
-| ID | Sub-tarefa | Status | Branch / PR |
-|---|---|---|---|
-| `H1.1.1` | Criar repositório no GitHub | ✅ | commit inicial na `main` |
-| `H1.1.2` | Esqueleto: `.toc`, namespace e eventos | 🔍 | `feature/esqueleto-addon` · [PR #1](https://github.com/Gabryelryba/forever-endgame-bis/pull/1) |
-| `H2.1.3` | Testes unitários em Lua 5.1 | 🔄 | runner adiantado no PR #1 |
+Ao mudar o status de um card, atualize o ícone na sub-tarefa e a tabela abaixo. Desvios do que estava planejado ficam registrados no próprio card, numa linha **Notas de execução**. A execução foi feita com **um PR por história** (um commit por história, com os IDs das sub-tarefas na descrição), mesclado com squash na ordem de dependência.
 
-Os demais cards estão ⬜.
+| ID | Sub-tarefa | Status | PR | Jogo |
+|---|---|---|---|---|
+| `H1.1.1` | Criar repositório no GitHub | ✅ | commit inicial | ➖ |
+| `H1.1.2` | Esqueleto: `.toc`, namespace e eventos | ✅ | [#1](https://github.com/Gabryelryba/forever-endgame-bis/pull/1) | ⏳ |
+| `H1.1.3` | Script de link para teste local | ✅ | [#2](https://github.com/Gabryelryba/forever-endgame-bis/pull/2) | ⏳ |
+| `H1.2.1` – `H1.2.4` | Scraper, dados gerados e testes | ✅ | [#3](https://github.com/Gabryelryba/forever-endgame-bis/pull/3) | ➖ |
+| `H1.3.1` – `H1.3.2` | Spec e equipamento (`/febis debug`) | ✅ | [#4](https://github.com/Gabryelryba/forever-endgame-bis/pull/4) | ⏳ |
+| `H2.1.1` – `H2.1.3` | Motor de ranking e testes | ✅ | [#5](https://github.com/Gabryelryba/forever-endgame-bis/pull/5) | ⏳ |
+| `H2.2.1` – `H2.2.3` | Tooltip | ✅ | [#6](https://github.com/Gabryelryba/forever-endgame-bis/pull/6) | ⏳ |
+| `H3.1.1` – `H3.1.2` | Tema, componentes e janela | ✅ | [#7](https://github.com/Gabryelryba/forever-endgame-bis/pull/7) | ⏳ |
+| `H3.2.1` – `H3.2.3` | Lista de BiS por slot | ✅ | [#8](https://github.com/Gabryelryba/forever-endgame-bis/pull/8) | ⏳ |
+| `H3.3.1` – `H3.3.2` | Seletores de spec e de lista | ✅ | [#9](https://github.com/Gabryelryba/forever-endgame-bis/pull/9) | ⏳ |
+| `H4.1.1` – `H4.1.2` | Minimapa, comando e atalho | ✅ | [#10](https://github.com/Gabryelryba/forever-endgame-bis/pull/10) | ⏳ |
+| `H4.3.1` | Configurações | ✅ | [#11](https://github.com/Gabryelryba/forever-endgame-bis/pull/11) | ⏳ |
+| `H4.2.1` | Setas de upgrade nas bolsas | ✅ | [#12](https://github.com/Gabryelryba/forever-endgame-bis/pull/12) | ⏳ |
+| `H5.1.1` | README completo | 🔍 | PR do `H5.1` | screenshots depois da revisão em jogo |
+| `H5.1.2` | CI e release por tag | 🔍 | PR do `H5.1` | tag `v0.1.0` só depois da revisão em jogo |
+| `H5.1.3` | Checklist de validação em jogo | 🔍 | PR do `H5.1` | ⏳ preencher na revisão |
 
 ## Decisões tomadas
 
@@ -94,7 +107,7 @@ Repositório público criado e um addon vazio que carrega no WoW Forever sem err
    - Estrutura: `ForeverEndgameBiS/` (o addon) e `tools/scraper/`.
    - **Aceite:** repositório público visível, `main` com o commit inicial e nenhum arquivo do Forever Leveling BiS.
    - **Notas de execução:** o repositório foi iniciado localmente (`git init`) e criado com `gh repo create` sem `--clone`. Entraram também arquivos fora do card, pedidos pelo usuário para impedir coautoria do Claude nos commits: `.gitattributes`, `.claude/settings.json` (`attribution` vazio) e o hook `.githooks/commit-msg` (ativado com `git config core.hooksPath .githooks`, a ser repetido em cada clone). O planejamento foi movido para `docs/planejamento.md`.
-2. 🔍 `H1.1.2` **[Addon] Esqueleto: `.toc`, namespace e eventos**
+2. ✅ `H1.1.2` **[Addon] Esqueleto: `.toc`, namespace e eventos**
    - `ForeverEndgameBiS/ForeverEndgameBiS.toc`: `Interface: 16001`, `SavedVariables: ForeverEndgameBiSDB`, `SavedVariablesPerCharacter: ForeverEndgameBiSChar` e a ordem de carga (`Core.lua`, `Data/*.lua`, módulos).
    - `Core.lua`: `local addonName, ns = ...`, `ns.Print`, um barramento de eventos simples (`ns.On(event, fn)`), defaults de SavedVariables em `PLAYER_LOGIN` e helpers de item (`ns.ItemLink`, `ns.RequestItem`).
    - **Aceite:** o addon aparece na lista de AddOns, carrega sem erro no `/console scriptErrors 1` e imprime a versão no login.
@@ -102,7 +115,7 @@ Repositório público criado e um addon vazio que carrega no WoW Forever sem err
      - Os padrões das SavedVariables são aplicados no `ADDON_LOADED` (não no `PLAYER_LOGIN`), porque é nesse evento que o cliente entrega as SavedVariables; o `PLAYER_LOGIN` imprime a versão e dispara a mensagem interna `READY`.
      - Além de `ns.On`, o Core tem `ns.Off`, `ns.Fire` (mensagens internas), `ns.RegisterEvent`/`ns.UnregisterEvent` (eventos do jogo, tolerante a eventos desconhecidos) e `ns.ItemName`, `ns.ItemQuality`, `ns.ItemIcon`, `ns.ItemIdFromLink`.
      - O `.toc` lista só `Core.lua` por enquanto; `Data/*.lua` e os módulos entram nos cards que os criam.
-     - Pendente para concluir: validar o aceite dentro do jogo.
+     - Validação em jogo pendente (checklist `docs/validacao.md`, seção 1).
 3. ✅ `H1.1.3` **[Repo] Script de link para teste local**
    - `tools/link-addon.ps1`: cria uma junction (`New-Item -ItemType Junction`) de `C:\Games\World of Warcraft\_forever_\Interface\AddOns\ForeverEndgameBiS` para a pasta do repositório e recusa se já existir uma pasta real com esse nome.
    - **Aceite:** depois de rodar o script, um `/reload` no jogo reflete as mudanças do repositório.
@@ -328,12 +341,18 @@ O jogador navega por qualquer classe e spec.
 **Objetivo:** qualquer pessoa consegue baixar e instalar o addon a partir do GitHub.
 
 ### H5.1 — Documentação, empacotamento e validação em jogo
-1. ⬜ `H5.1.1` **[Repo] README completo**
+1. 🔍 `H5.1.1` **[Repo] README completo**
    - Instalação, screenshots (janela, tooltip, seta), comandos, como atualizar os dados (`scrape.py`), crédito e link ao wowtbc.gg e nota de que o projeto não é afiliado ao Forever Leveling BiS.
    - **Aceite:** um usuário novo instala seguindo só o README.
-2. ⬜ `H5.1.2` **[Repo] Empacotamento e release por tag**
+2. 🔍 `H5.1.2` **[Repo] Empacotamento e release por tag**
    - GitHub Actions: em tag `v*`, gera `ForeverEndgameBiS-vX.Y.Z.zip` só com a pasta do addon e publica como Release. Também roda os testes Python (`unittest`) e Lua nos PRs.
    - **Aceite:** a tag `v0.1.0` gera um release com um zip instalável.
-3. ⬜ `H5.1.3` **[Addon] Checklist de validação em jogo**
+3. 🔍 `H5.1.3` **[Addon] Checklist de validação em jogo**
    - `docs/validacao.md`: testar com 3 classes (Warrior, Druid feral, Priest), as duas variantes, troca de talentos, troca de equipamento, os 17 slots, anéis e trinkets, arma 2H e dual wield, e convivência com o Forever Leveling BiS instalado.
    - **Aceite:** checklist preenchido sem erros de Lua (`/console scriptErrors 1`).
+
+**Notas de execução (H5.1):**
+- README reescrito: funcionalidades, instalação (zip da release ou `tools/link-addon.ps1`), comandos, regra do ranking, atualização dos dados, estrutura, testes e créditos. **Screenshots entram depois da revisão em jogo.**
+- `.github/workflows/ci.yml`: em PRs e na `main`, roda a checagem de sintaxe (`luac5.1 -p`), os testes Lua e os do scraper. Em tag `v*`, confere se a tag bate com o `## Version` do `.toc`, gera `ForeverEndgameBiS-<tag>.zip` e publica a release com `gh release create`, sem actions de terceiros.
+- A tag `v0.1.0` **não foi criada**: a release fica para depois da revisão em jogo e das correções que ela trouxer.
+- `docs/validacao.md`: checklist em 7 seções (carregamento, spec, tooltip, janela, minimapa/atalho, setas, configurações), com os pontos marcados "validar em jogo" nas notas dos cards.
