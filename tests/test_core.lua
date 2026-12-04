@@ -135,4 +135,21 @@ T["ItemIcon cai no ponto de interrogação"] = function()
     Equal(ns.ItemIcon(1), 134400, "ícone padrão")
 end
 
+T["ItemIcon usa o ícone dos dados do site"] = function()
+    local ns = Load()
+    ns.Items = { [12640] = { name = "Lionheart Helm", icon = "inv_helmet_36" } }
+    Equal(ns.ItemIcon(12640), "Interface\\Icons\\inv_helmet_36", "ícone dos dados")
+end
+
+T["ApplyOverrides mescla, adiciona e remove itens"] = function()
+    local ns = Load()
+    ns.Items = { [1] = { name = "Errado", quality = 3 }, [2] = { name = "Some" } }
+    ns.Overrides = { [1] = { name = "Certo" }, [2] = false, [3] = { name = "Novo" } }
+    ns.ApplyOverrides()
+    Equal(ns.Items[1].name, "Certo", "mesclado")
+    Equal(ns.Items[1].quality, 3, "campo mantido")
+    Equal(ns.Items[2], nil, "removido")
+    Equal(ns.Items[3].name, "Novo", "adicionado")
+end
+
 return T

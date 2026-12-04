@@ -252,16 +252,35 @@ end
 function ns.ItemIcon(id)
     local getter = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
     local icon = getter and getter(id)
-    return icon or QUESTION_MARK_ICON
+    if icon then return icon end
+    local data = DataItem(id)
+    if data and data.icon then return "Interface\\Icons\\" .. data.icon end
+    return QUESTION_MARK_ICON
 end
 
 ---------------------------------------------------------------------------
 -- Ciclo de vida
 ---------------------------------------------------------------------------
 
+-- Aplica Data/Overrides.lua por cima de Data/Items.lua: uma tabela mescla os
+-- campos, false remove o item.
+function ns.ApplyOverrides()
+    if not ns.Items or not ns.Overrides then return end
+    for id, override in pairs(ns.Overrides) do
+        if override == false then
+            ns.Items[id] = nil
+        elseif ns.Items[id] then
+            for key, value in pairs(override) do ns.Items[id][key] = value end
+        else
+            ns.Items[id] = override
+        end
+    end
+end
+
 local function OnAddonLoaded(event, loadedName)
     if loadedName ~= addonName then return end
     ns.UnregisterEvent(event, OnAddonLoaded)
+    ns.ApplyOverrides()
     InitSavedVariables()
     ns.Fire("LOADED")
 end

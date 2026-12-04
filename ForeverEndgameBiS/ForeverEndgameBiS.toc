@@ -9,3 +9,9 @@
 ## SavedVariablesPerCharacter: ForeverEndgameBiSChar
 
 Core.lua
+
+Data\Meta.lua
+Data\BisLists.lua
+Data\Items.lua
+Data\Enchants.lua
+Data\Overrides.lua
