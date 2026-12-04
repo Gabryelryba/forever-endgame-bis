@@ -18,6 +18,15 @@ Addon de **WoW Forever** que mostra, dentro do jogo, quais itens de endgame (ní
 | `ForeverEndgameBiS/` | O addon (copie ou faça link desta pasta em `Interface\AddOns`) |
 | `tools/scraper/` | Script Python que extrai as BiS lists do wowtbc.gg e gera `ForeverEndgameBiS/Data/*.lua` |
 | `docs/` | Planejamento e documentação |
+| `tests/` | Testes em Lua 5.1 com stubs da API do WoW |
+
+## Testes
+
+Na raiz do repositório, com Lua 5.1 instalado:
+
+```sh
+lua5.1 tests/run.lua
+```
 
 ## Créditos
 
