@@ -41,11 +41,11 @@ T["registra o painel nas opções do jogo"] = function()
 end
 
 T["mostra os valores salvos"] = function()
-    local ns = Start({ db = { variant = "realistic", bagMarks = false, minimap = { hide = true } } })
+    local ns = Start({ db = { bagMarks = false, minimap = { hide = true } } })
     local panel = ns.Options.Panel()
     panel:Hide(); panel:Show()
     local c = panel.controls
-    Equal(c.variant.value, "realistic", "variante")
+    Equal(c.variant, nil, "sem opção de lista")
     Equal(c.bagMarks:GetChecked(), false, "setas")
     Equal(c.minimap:GetChecked(), false, "minimapa")
     Equal(c.spec.value, "__auto__", "spec automática")
@@ -64,11 +64,9 @@ T["cada opção salva e avisa a mudança"] = function()
     Equal(ns.db.tooltip.showUnlisted, true, "fora da lista")
     stubs.Click(c.otherSpecs)
     Equal(ns.db.tooltip.showOtherSpecs, true, "outras specs")
-    stubs.Click(c.variant.buttons[2])
-    Equal(ns.db.variant, "realistic", "variante")
     stubs.Click(c.minimap)
     Equal(ns.db.minimap.hide, true, "minimapa escondido")
-    Equal(count, 5, "SETTINGS_CHANGED")
+    Equal(count, 4, "SETTINGS_CHANGED")
 end
 
 T["override de spec pelo painel"] = function()

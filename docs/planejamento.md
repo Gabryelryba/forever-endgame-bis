@@ -44,6 +44,11 @@ Ao mudar o status de um card, atualize o ícone na sub-tarefa e a tabela abaixo.
 | `H5.1.1` | README completo | 🔍 | PR do `H5.1` | screenshots depois da revisão em jogo |
 | `H5.1.2` | CI e release por tag | 🔍 | PR do `H5.1` | tag `v0.1.0` só depois da revisão em jogo |
 | `H5.1.3` | Checklist de validação em jogo | 🔍 | PR do `H5.1` | ⏳ preencher na revisão |
+| `H6.1.1` – `H6.1.2` | Ranking combinado Full + Realistic | ⬜ | | ⏳ |
+| `H6.2.1` – `H6.2.2` | Remover alternância, marcar Realistic | ⬜ | | ⏳ |
+| `H7.1.1` – `H7.1.2` | Classificação de fonte no scraper | ⬜ | | ➖ |
+| `H7.2.1` – `H7.2.2` | Etiquetas na janela e no tooltip | ⬜ | | ⏳ |
+| `H8.1.1` – `H8.1.3` | Painel ao lado da janela de personagem | ⬜ | | ⏳ |
 
 ## Decisões tomadas
 
@@ -55,7 +60,7 @@ Ao mudar o status de um card, atualize o ícone na sub-tarefa e a tabela abaixo.
    - slots: `head, neck, shoulder, back, chest, wrist, hands, waist, legs, feet, finger 1, finger 2, trinket 1, trinket 2, weapon, off hand, ranged`.
    - Só a fase **Pre Raid** (nível 60) é usada: sem seletor de nível.
 3. **Base local.** O scraper roda manualmente e gera arquivos `Data/*.lua`; o addon não acessa a internet. O README e a janela dão crédito ao wowtbc.gg e mostram a data da extração.
-4. **As duas listas (Completa e Realistic)**, alternáveis na janela e nas configurações. O tooltip e as setas usam a lista escolhida.
+4. *(substituída pela decisão 8 na fase 2)* **As duas listas (Completa e Realistic)**, alternáveis na janela e nas configurações. O tooltip e as setas usam a lista escolhida.
 5. **Ranking = ordem por `delta`** dentro do slot (BiS = 0). Regras de comparação:
    - *(ajuste na execução)* nem toda lista é simulada: specs com `simmed=false` (ex.: Holy Paladin) e slots "pinned" vêm **sem `delta`**. Nesses slots (`order="position"`) vale a posição na lista do site (1º = BiS) e o tooltip mostra só a posição, sem %. Itens "Premier" (PvP) podem ter `delta` positivo, ou seja, acima do BiS listado;
    - um item equipado que não está na lista conta como "abaixo de qualquer item da lista";
@@ -356,3 +361,137 @@ O jogador navega por qualquer classe e spec.
 - `.github/workflows/ci.yml`: em PRs e na `main`, roda a checagem de sintaxe (`luac5.1 -p`), os testes Lua e os do scraper. Em tag `v*`, confere se a tag bate com o `## Version` do `.toc`, gera `ForeverEndgameBiS-<tag>.zip` e publica a release com `gh release create`, sem actions de terceiros.
 - A tag `v0.1.0` **não foi criada**: a release fica para depois da revisão em jogo e das correções que ela trouxer.
 - `docs/validacao.md`: checklist em 7 seções (carregamento, spec, tooltip, janela, minimapa/atalho, setas, configurações), com os pontos marcados "validar em jogo" nas notas dos cards.
+
+---
+
+# Fase 2 — Ajustes pedidos em 2026-12-05
+
+Pedidos do usuário:
+1. Rodar as duas listas (Full e Realistic) ao mesmo tempo, com os itens da Full na frente dos da Realistic na ordem de qualidade.
+2. Mostrar de onde vem o item (quest, dungeon, BoE, craftado...), como o Forever Leveling BiS faz.
+3. Mostrar uma lista de itens ao lado da janela de personagem, como o Forever Leveling BiS faz.
+
+## Decisões da fase 2
+
+8. **Lista única.** Cada slot passa a ter uma lista combinada:
+   - primeiro os itens da Full (camada 1), na ordem de pontuação da Full;
+   - depois os itens que só existem na Realistic (camada 2), na ordem de pontuação da Realistic;
+   - um item que está nas duas fica na camada 1, com a pontuação da Full.
+   - A comparação é por (camada, pontuação): um item da Full sempre fica acima de um que só está na Realistic. O ganho em % só aparece entre itens da mesma camada; entre camadas o veredito sai sem número.
+   - A **alternância Full/Realistic é removida** da janela e das configurações, e `ns.db.variant` deixa de existir (migração `dbVersion` 2). Itens da camada 2 ganham a marca `Realistic` na janela e no tooltip.
+   - Encantamento recomendado: o da Full, com o da Realistic como reserva.
+   - Esta decisão substitui a 4 ("as duas listas, alternáveis").
+9. **Etiqueta de fonte** com cores próprias, na **janela principal** (linha do BiS e alternativas) e no **tooltip**. Fica fora do painel do personagem, por escolha do usuário. Classificação feita no scraper, nesta ordem de regras:
+   - `quest`: `source_type` começa com "Quest";
+   - `crafted`: "Crafted" (também profissões como "Fishing" e "Comprehend Scroll");
+   - `pvp`: "Honor Vendor", fonte "PvP" ou nome começando por "Premier";
+   - `vendor`: "Vendor", "Reputation" ou "<N> Tarnished Undermine Real";
+   - `dungeon`: `source_type` é uma masmorra conhecida (lista fixa no scraper, incluindo as customizadas do Forever: Hall of Thanes, Ruins of Lordaeron, Excavation Site: Wetlands, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold, Shaper's Terrace) e o item é BoP. Item BoE de masmorra vira `boe`, como no Leveling BiS;
+   - `boe`: `bind = "boe"` (inclui "World drop" e rare spawns BoE);
+   - `world`: o que sobra com fonte conhecida (zona aberta, rare spawn BoP, world boss);
+   - sem fonte: sem etiqueta.
+   - Rótulos: `Quest`, `Dungeon`, `Crafted`, `BoE`, `Vendor`, `PvP`, `World`.
+10. **Painel do personagem.** Painel encostado à direita da janela de personagem (`CharacterFrame`), que abre e fecha junto com ela. Uma linha por slot:
+    - o item equipado, com a posição dele (`BiS`, `#N`, `Not listed`, `Empty`);
+    - abaixo, o melhor item da lista quando o equipado não é o melhor (`Best: <item>`).
+    - Clicar numa linha abre a janela principal com aquele slot expandido. Pode ser desligado nas configurações.
+    - Simplificação em relação ao Leveling BiS: sem reposicionamento automático em volta de outras janelas e painéis de addons. Validar em jogo.
+
+## Ordem de execução da fase 2
+
+```
+E6 Lista única ─┬─► E7 Etiquetas de fonte
+                └─► E8 Painel do personagem
+```
+
+E6 vem primeiro porque muda o ranking que a janela, o tooltip, as setas e o painel usam. E7 e E8 podem ir em paralelo depois.
+
+**Total da fase 2:** 3 épicos, 5 histórias, 11 sub-tarefas.
+
+---
+
+## Épico 6 — Lista única Full + Realistic
+
+**Objetivo:** janela, tooltip e setas usam uma lista só por slot, com os itens da Full na frente dos da Realistic, sem precisar alternar.
+
+### H6.1 — Ranking combinado
+
+1. ✅ `H6.1.1` **[Addon] `Ranking.lua`: lista combinada por camadas**
+   - O índice passa a ser por classe e spec (sem variante). Cada entrada guarda `tier` (1 = Full, 2 = só Realistic), `score` (da sua lista), `delta` e `list = "full"|"realistic"`.
+   - Ordenação e comparação por (`tier` crescente, `score` decrescente). O `mode` de cada camada segue a regra atual (delta ou posição).
+   - `Compare` devolve `gain` só quando item e equipado estão na mesma camada; entre camadas, `gain = nil` e o veredito vale pela camada.
+   - Grupos `finger`/`trinket` e as listas por slot (`Ranking.Slot`) usam a mesma combinação.
+   - `PlayerContext` deixa de ter `variant`.
+   - **Aceite:** testes da sub-tarefa 2.
+2. ✅ `H6.1.2` **[Addon] Testes do ranking combinado**
+   - `tests/test_ranking.lua`: um item da Full fica acima de um só da Realistic mesmo com delta menor; um item nas duas listas usa a posição da Full; equipado só da Realistic contra um item da Full vira `upgrade` sem `gain`; a camada 2 em lista sem delta usa a posição; anéis unidos com camadas.
+   - **Aceite:** `lua5.1 tests/run.lua` verde.
+
+### H6.2 — Remover a alternância e marcar a camada Realistic
+
+1. ✅ `H6.2.1` **[Addon] Janela, tooltip, configurações e setas sem variante**
+   - `UIControls.lua`: sai o alternador `Full | Realistic`, e os seletores se reorganizam no espaço.
+   - `Options.lua`: sai a opção de lista.
+   - `Core.lua`: `DB_VERSION = 2`, apagando `ns.db.variant` de quem já tinha.
+   - `Tooltip.lua`: cabeçalho `Endgame BiS | <Spec>`; item da camada 2 mostra `#N of M · Realistic`.
+   - `UI.lua`: alternativas da camada 2 mostram `Realistic` (cor apagada); encantamento da Full com a Realistic como reserva.
+   - `BagMarks.lua`: sem `SETTINGS_CHANGED` de variante.
+   - **Aceite:** não há mais referência a `variant` no addon; a janela mostra a lista combinada.
+2. ✅ `H6.2.2` **[Addon] Testes e documentação da lista única**
+   - Atualizar `tests/test_ui.lua`, `test_tooltip.lua`, `test_options.lua` e `test_bagmarks.lua`; teste da migração `dbVersion` 1 → 2.
+   - README (seção de ranking e funcionalidades) e `docs/validacao.md` (tirar os itens de alternância, incluir os da lista única).
+   - **Aceite:** testes verdes; documentação sem menção à alternância.
+
+**Notas de execução (E6):**
+- As duas histórias foram juntas num PR só: mudar a assinatura do ranking (sem `variant`) e tirar o alternador na mesma mudança evita deixar a `main` com um alternador que não faz nada.
+- API do ranking sem variante: `Ranking.Index(class, spec)`, `Ranking.Group(class, spec, group)`, `Ranking.Slot(class, spec, slot)` e o novo `Ranking.Enchant(class, spec, slot)` (Full, com a Realistic como reserva). As entradas ganharam `tier`, `list` e `mode` próprios; `Compare` devolve também `tier`, `list` e `equippedList`.
+- Um slot que só existe na Realistic vira uma lista só de camada 2 (o 1º dela aparece como BiS do slot).
+- Migração `dbVersion` 2 apaga `ns.db.variant`. Nas configurações, a opção de lista virou um texto explicando a lista única.
+- Janela: as alternativas da camada 2 mostram `#N · delta · Realistic` (coluna da direita mais larga). Tooltip: `#N of M · delta · Realistic`.
+
+## Épico 7 — Etiquetas de fonte
+
+**Objetivo:** na janela e no tooltip, cada item mostra de onde vem (Quest, Dungeon, Crafted, BoE, Vendor, PvP, World), em cores diferentes.
+
+### H7.1 — Classificação no scraper
+
+1. ⬜ `H7.1.1` **[Scraper] Guardar `bind` e classificar `kind`**
+   - `tools/scraper/scrape.py`: função `classify(item) -> kind` com as regras da decisão 9, a lista fixa `DUNGEONS` e os padrões de vendor e PvP.
+   - `ns.Items[id]` ganha `bind` e `kind`. Regenerar `ForeverEndgameBiS/Data/`.
+   - **Aceite:** todo item com fonte conhecida tem `kind`; o script mostra a contagem por tipo no final.
+2. ⬜ `H7.1.2` **[Scraper] Testes da classificação**
+   - `tools/scraper/tests/test_scrape.py`: casos de cada regra ("Quest (Horde)", "Crafted", "Honor Vendor", "75 Tarnished Undermine Real", "Blackrock Depths" BoP e BoE, "World drop", "Wetlands (Rare Spawn)" BoP, item sem fonte).
+   - `tests/test_data.lua`: `kind` sempre num dos valores válidos.
+   - **Aceite:** testes Python e Lua verdes.
+
+### H7.2 — Etiquetas na janela e no tooltip
+
+1. ⬜ `H7.2.1` **[Addon] `Sources.lua`: rótulos e cores**
+   - `ns.Sources.LABEL[kind]`, `ns.Sources.COLOR[kind]` e `ns.Sources.Tag(id)` → texto colorido (ex.: `|cff...Dungeon|r`), ou `""` sem fonte.
+   - Cores próprias e distintas por tipo, combinando com o `Theme.lua`.
+   - **Aceite:** coberto pelos testes da sub-tarefa 2.
+2. ⬜ `H7.2.2` **[Addon] Etiqueta na janela e no tooltip**
+   - `UI.lua`: a linha do BiS mostra `<Tag> · <fonte>` na segunda linha; as alternativas mostram a etiqueta antes da posição à direita.
+   - `Tooltip.lua`: a linha de posição ganha a etiqueta (`#3 of 12 · -2.0% · Dungeon`).
+   - Testes em `test_ui.lua` e `test_tooltip.lua`.
+   - **Aceite:** item de quest mostra `Quest` na janela e no tooltip; item sem fonte não mostra etiqueta.
+
+## Épico 8 — Painel ao lado da janela de personagem
+
+**Objetivo:** ao abrir a janela de personagem (C), um painel ao lado mostra, slot a slot, a posição do item equipado na lista e o melhor item para buscar.
+
+### H8.1 — Painel do personagem
+
+1. ⬜ `H8.1.1` **[Addon] `CharacterPanel.lua`: painel com o equipado e o melhor item**
+   - Frame filho de `CharacterFrame`, ancorado em `TOPLEFT` → `TOPRIGHT` da janela, com a altura dela, usando o `Theme`/`Widgets` do addon. Aparece e some com `CharacterFrame` (`HookScript` em `OnShow`/`OnHide`); o botão de fechar esconde até a próxima abertura.
+   - Uma linha por slot (`ns.SLOTS`): rótulo, ícone e nome do equipado, posição à direita (`BiS` em dourado, `#N` em amarelo, `Not listed` / `Empty` em vermelho) e, quando o equipado não é o 1º da lista do slot, uma segunda linha `Best: <item>`.
+   - Usa a lista combinada de `E6` (`Ranking.Slot` e `Ranking.Compare`) para a spec do personagem.
+   - **Aceite:** com a janela de personagem aberta, o painel lista os 17 slots com a posição certa.
+2. ⬜ `H8.1.2` **[Addon] Interações e atualização**
+   - Hover numa linha mostra o tooltip do item equipado (ou do melhor, na 2ª linha). Clique abre a janela principal com o slot expandido e rolado até ele (`ns.UI.FocusSlot(slot)`, novo).
+   - Atualiza em `GEAR_CHANGED`, `SPEC_CHANGED`, `ITEM_LOADED` (agrupado) e `SETTINGS_CHANGED`.
+   - **Aceite:** trocar um item com o painel aberto atualiza a linha; clicar numa linha abre a janela no slot certo.
+3. ⬜ `H8.1.3` **[Addon] Opção e testes do painel**
+   - `ns.db.characterPanel` (padrão `true`) e a opção "Panel beside the Character window" em `Options.lua`.
+   - `tests/test_character_panel.lua` com um `CharacterFrame` falso: abre/fecha junto, conteúdo das linhas, clique chama `FocusSlot`, opção desligada esconde. Atualizar `docs/validacao.md`.
+   - **Aceite:** testes verdes.

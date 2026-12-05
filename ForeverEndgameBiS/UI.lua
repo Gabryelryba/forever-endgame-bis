@@ -25,7 +25,6 @@ function UI.ViewContext()
     return {
         class = view.class,
         spec = view.spec,
-        variant = (ns.db and ns.db.variant) or "full",
         own = own,
         equipped = function(slot)
             if not own then return nil end
@@ -96,9 +95,9 @@ local function NewAltRow(parent)
     row.icon:SetPoint("LEFT", LABEL_WIDTH + 10, 0)
     row.name:SetFontObject(Theme.fonts.small)
     row.name:SetPoint("LEFT", LABEL_WIDTH + 34, 0)
-    row.name:SetPoint("RIGHT", -110, 0)
+    row.name:SetPoint("RIGHT", -160, 0)
     row.right:SetPoint("RIGHT", -8, 0)
-    row.right:SetWidth(100)
+    row.right:SetWidth(150)
     row:SetScript("OnClick", OnRowClick)
     row:SetScript("OnEnter", ShowItemTooltip)
     row:SetScript("OnLeave", HideTooltip)
@@ -136,11 +135,13 @@ local function SourceText(id)
     return item.source or item.sourceType or ""
 end
 
-local function RankLabel(entry, mode)
+local function RankLabel(entry)
     local text = "#" .. entry.rank
-    if mode == "delta" and entry.delta ~= nil and entry.delta ~= 0 then
+    if entry.mode == "delta" and entry.delta ~= nil and entry.delta ~= 0 then
         text = text .. string.format(" · %+.1f%%", entry.delta)
     end
+    -- Itens que só existem na lista Realistic (camada 2).
+    if entry.list == "realistic" then text = text .. " · Realistic" end
     return text
 end
 
@@ -165,15 +166,13 @@ end
 function UI.BuildList(content, width)
     ReleaseAll()
     local ctx = UI.ViewContext()
-    local lists = ns.BisLists[ctx.class] and ns.BisLists[ctx.class][ctx.spec]
-    local data = lists and lists[ctx.variant]
     local y = 0
-    if not data then return 0 end
+    if not (ns.BisLists[ctx.class] and ns.BisLists[ctx.class][ctx.spec]) then return 0 end
 
     local stripe = false
     for _, slotInfo in ipairs(ns.SLOTS) do
         local slot = slotInfo.key
-        local sorted = ns.Ranking.Slot(ctx.class, ctx.spec, ctx.variant, slot)
+        local sorted = ns.Ranking.Slot(ctx.class, ctx.spec, slot)
         if sorted and sorted.items[1] then
             local top = sorted.items[1]
             local row = Acquire("main", content)
@@ -190,7 +189,7 @@ function UI.BuildList(content, width)
             local status, color = StatusOf(ctx, slot, top.id)
             row.right:SetText(status)
             SetColor(row.right, color)
-            local enchantId = data.enchants[slot]
+            local enchantId = ns.Ranking.Enchant(ctx.class, ctx.spec, slot)
             local enchant = enchantId and ns.Enchants and ns.Enchants[enchantId]
             row.enchant:SetText(enchant and enchant.name or "")
             SetColor(row.enchant, C.good)
@@ -207,7 +206,7 @@ function UI.BuildList(content, width)
                     Theme.Paint(alt.bg, C.panel)
                     alt.slot = nil
                     FillItem(alt, entry.id)
-                    alt.right:SetText(RankLabel(entry, sorted.mode))
+                    alt.right:SetText(RankLabel(entry))
                     SetColor(alt.right, C.muted)
                     alt.worn:SetShown(ctx.own and ns.Equipped.IsWorn(entry.id))
                     y = y + ALT_ROW + 1

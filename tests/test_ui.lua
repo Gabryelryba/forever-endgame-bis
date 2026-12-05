@@ -170,13 +170,22 @@ T["hover mostra o tooltip do item"] = function()
     Equal(GameTooltip.hyperlink, "item:110", "hyperlink")
 end
 
-T["variante realistic e lista por posição"] = function()
+T["lista única: itens só da Realistic no fim, marcados"] = function()
     local ns, state = StartList()
-    ns.db.variant = "realistic"
+    ns.BisLists.WARRIOR.fury.realistic.slots.head.items = { { id = 102, delta = 0 }, { id = 103, delta = 1 } }
+    ns.Items[103] = { name = "Realistic Helm" }
+    ns.Ranking.Reset()
+    ns.UI.expanded.head = true
     ns.UI.Show()
-    Equal(Rows(state, 38)[1].itemId, 102, "realistic")
+    local alts = Rows(state, 22)
+    Equal(alts[#alts].itemId, 103, "camada 2 no fim")
+    Equal(alts[#alts].right:GetText(), "#4 · +1.0% · Realistic", "marca Realistic")
+end
+
+T["outra classe e lista por posição"] = function()
+    local ns, state = StartList()
+    ns.UI.Show()
     ns.UI.view = { class = "MAGE", spec = "frost" }
-    ns.db.variant = "full"
     ns.UI.expanded.head = true
     ns.UI.Refresh()
     local rows = Rows(state, 38)
@@ -252,16 +261,10 @@ T["spec da própria classe pergunta se salva como override"] = function()
     Equal(ns.Player.Get().spec, "fury", "volta aos talentos")
 end
 
-T["alternar Full/Realistic salva e redesenha"] = function()
-    local ns, state = StartList()
+T["sem alternador de lista na janela"] = function()
+    local ns = StartList()
     ns.UI.Show()
-    local c = Controls(ns)
-    local fired = false
-    ns.On("SETTINGS_CHANGED", function() fired = true end)
-    stubs.Click(c.variant.buttons[2])
-    Equal(ns.db.variant, "realistic", "salvo")
-    Equal(fired, true, "SETTINGS_CHANGED")
-    Equal(Rows(state, 38)[1].itemId, 102, "lista realistic")
+    Equal(Controls(ns).variant, nil, "alternador removido")
 end
 
 return T

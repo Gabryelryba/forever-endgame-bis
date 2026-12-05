@@ -129,12 +129,11 @@ end)
 -- SavedVariables
 ---------------------------------------------------------------------------
 
-ns.DB_VERSION = 1
+ns.DB_VERSION = 2
 
 -- Configurações da conta (ForeverEndgameBiSDB).
 ns.ACCOUNT_DEFAULTS = {
     dbVersion = ns.DB_VERSION,
-    variant = "full",          -- "full" (Completa) ou "realistic"
     bagMarks = true,           -- setas de upgrade nas bolsas
     minimap = { hide = false, angle = 215 },
     window = {},               -- posição da janela principal
@@ -175,7 +174,12 @@ local function InitSavedVariables()
     if type(ForeverEndgameBiSChar) ~= "table" then ForeverEndgameBiSChar = {} end
     ns.db = ns.ApplyDefaults(ForeverEndgameBiSDB, ns.ACCOUNT_DEFAULTS)
     ns.char = ns.ApplyDefaults(ForeverEndgameBiSChar, ns.CHAR_DEFAULTS)
-    -- Futuras migrações de formato entram aqui, comparando ns.db.dbVersion.
+    -- Migrações de formato, comparando a versão salva.
+    local saved = ForeverEndgameBiSDB.dbVersion or 1
+    if saved < 2 then
+        -- v2: lista única Full + Realistic; a escolha de variante deixou de existir.
+        ns.db.variant = nil
+    end
     ns.db.dbVersion = ns.DB_VERSION
 end
 
