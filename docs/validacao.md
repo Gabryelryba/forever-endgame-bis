@@ -32,6 +32,7 @@ Personagens sugeridos: **Warrior Fury**, **Druid Feral** e **Priest** (ou outro 
 - [ ] Funciona em: bolsa, link no chat, janela de loot, vendedor e painel do personagem.
 - [ ] Os tooltips de comparação (ao lado) não repetem o bloco.
 - [ ] Holy Paladin (lista sem delta): mostra só a posição, sem %.
+- [ ] A linha de posição traz a etiqueta de fonte colorida (ex.: `#3 of 12 · -2.0% · Dungeon`); item sem fonte no site não mostra etiqueta.
 
 ## 4. Janela (`H3`)
 
@@ -39,6 +40,7 @@ Personagens sugeridos: **Warrior Fury**, **Druid Feral** e **Priest** (ou outro 
 - [ ] Os 17 slots de uma spec batem com o wowtbc.gg (lembrete: um item Premier com delta positivo aparece no lugar do BiS do site).
 - [ ] Clicar numa linha expande e recolhe as alternativas; o equipado fica com fundo verde.
 - [ ] Hover numa linha mostra o tooltip do item com as linhas do addon.
+- [ ] Etiquetas de fonte: a 2ª linha do BiS mostra `<Etiqueta> · <fonte>`; as alternativas mostram a etiqueta depois do nome. Conferir alguns itens contra o site (quest, masmorra, craft, BoE, reputação, PvP).
 - [ ] Shift+clique linka no chat; Ctrl+clique abre o provador.
 - [ ] Nomes e ícones carregam (sem "Retrieving item information" que não some).
 - [ ] Seletor de classe: dá para ver as 30 specs; outra classe não mostra a situação do personagem.

@@ -37,7 +37,7 @@ local FAKE = {
 }
 
 local ITEMS = {
-    [100] = { name = "Lionheart Helm" }, [102] = { name = "Fury Visor" }, [103] = { name = "Eye of Rend" },
+    [100] = { name = "Lionheart Helm", kind = "crafted" }, [102] = { name = "Fury Visor", kind = "quest" }, [103] = { name = "Eye of Rend" },
     [400] = { name = "Gloves A" }, [401] = { name = "Gloves B" }, [402] = { name = "Gloves C" },
     [104] = { name = "Realistic Helm" }, [999] = { name = "Some Endgame Item" },
 }
@@ -46,7 +46,7 @@ local function Start(opts)
     opts = opts or {}
     local state = stubs.Install({ class = opts.class or "WARRIOR", talents = opts.talents or { 0, 31, 0 },
         inventory = opts.inventory or {} })
-    local ns = stubs.LoadAddon({ "Player", "Equipped", "Ranking", "Tooltip" })
+    local ns = stubs.LoadAddon({ "Player", "Equipped", "Ranking", "Tooltip", "Theme", "Sources" })
     ns.BisLists = FAKE
     ns.SpecList = {
         { class = "WARRIOR", specs = { { key = "arms", name = "Arms" }, { key = "fury", name = "Fury" } } },
@@ -72,7 +72,7 @@ T["BiS sem nada equipado"] = function()
     local ns = Start()
     local t = Texts(ns.Tooltip.Lines(100))
     Equal(t[1], "Endgame BiS | Fury", "cabeçalho")
-    Equal(t[2], "Best in slot", "rank")
+    Equal(t[2]:gsub(" · |c%x+%a+|r", ""), "Best in slot", "rank")
     Equal(t[3], "Upgrade: slot is empty", "veredito")
     Equal(t[4], "Enchant: Arcanum of Rapidity", "encantamento")
 end
@@ -80,7 +80,7 @@ end
 T["upgrade sobre o equipado com %"] = function()
     local ns = Start({ inventory = { [1] = 103 } })
     local t = Texts(ns.Tooltip.Lines(102))
-    Equal(t[2], "#2 of 4 · -1.5%", "rank (lista única com o item da Realistic)")
+    Equal(t[2]:gsub(" · |c%x+%a+|r", ""), "#2 of 4 · -1.5%", "rank (lista única com o item da Realistic)")
     Equal(t[3], "Upgrade over Eye of Rend (+0.5%)", "veredito")
 end
 
@@ -100,7 +100,7 @@ end
 T["lista por posição mostra posições"] = function()
     local ns = Start({ class = "PALADIN", talents = { 31, 0, 0 }, inventory = { [10] = 402 } })
     local t = Texts(ns.Tooltip.Lines(400))
-    Equal(t[2], "Best in slot", "rank")
+    Equal(t[2]:gsub(" · |c%x+%a+|r", ""), "Best in slot", "rank")
     Equal(t[3], "Upgrade over Gloves C (+2 positions)", "veredito")
 end
 
@@ -109,6 +109,15 @@ T["item só da Realistic é marcado e fica abaixo da Full"] = function()
     local t = Texts(ns.Tooltip.Lines(104))
     Equal(t[2], "#4 of 4 · +1.0% · Realistic", "posição combinada com marca")
     Equal(Texts(ns.Tooltip.Lines(103))[3], "Upgrade over Realistic Helm", "Full acima, sem número entre camadas")
+end
+
+T["etiqueta de fonte na linha de posição"] = function()
+    local ns = Start()
+    local t = Texts(ns.Tooltip.Lines(100))
+    assert(t[2]:find("Best in slot · ", 1, true) and t[2]:find("Crafted|r", 1, true), t[2])
+    local q = Texts(ns.Tooltip.Lines(102))[2]
+    assert(q:find("#2 of 4 · -1.5% · ", 1, true) and q:find("Quest|r", 1, true), q)
+    Equal(Texts(ns.Tooltip.Lines(103))[2], "#3 of 4 · -2.0%", "sem fonte, sem etiqueta")
 end
 
 T["item fora da lista: nada, ou linha cinza se configurado"] = function()

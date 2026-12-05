@@ -1,6 +1,6 @@
 local stubs = require("wow_stubs")
 
-local MODULES = { "Player", "Equipped", "Ranking", "Tooltip", "Commands", "Theme", "Widgets", "UI",
+local MODULES = { "Player", "Equipped", "Ranking", "Tooltip", "Commands", "Theme", "Sources", "Widgets", "UI",
     "UIControls", "Minimap" }
 
 local function Equal(actual, expected, label)

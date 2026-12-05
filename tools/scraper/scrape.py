@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -55,6 +56,50 @@ SLOT_ORDER = list(SLOT_KEYS.values())
 SPECIAL_WORDS = {"dps": "DPS"}
 
 QUALITY = {"poor": 0, "common": 1, "uncommon": 2, "rare": 3, "epic": 4, "legendary": 5}
+
+# Masmorras (inclui as customizadas do WoW Forever), para classificar a fonte.
+DUNGEONS = {
+    "Ragefire Chasm", "Wailing Caverns", "The Deadmines", "Shadowfang Keep", "The Stockade",
+    "Blackfathom Deeps", "Gnomeregan", "Razorfen Kraul", "Scarlet Monastery",
+    "Scarlet Monastery: Graveyard", "Scarlet Monastery: Library", "Scarlet Monastery: Armory",
+    "Scarlet Monastery: Cathedral", "Razorfen Downs", "Uldaman", "Zul'Farrak", "Maraudon",
+    "The Temple of Atal'Hakkar", "Blackrock Depths", "Blackrock Spire", "Blackrock Spire: Lower",
+    "Blackrock Spire: Upper", "Dire Maul", "Dire Maul: East", "Dire Maul: West", "Dire Maul: North",
+    "Scholomance", "Stratholme", "Dungeons",
+    # WoW Forever
+    "Hall of Thanes", "Ruins of Lordaeron", "Excavation Site: Wetlands", "City of Dalaran",
+    "The Drowned City", "Krol'dok Stronghold", "Alcaz Prison", "Blackmaw Hold",
+    "Shaper's Terrace", "The Shaper's Terrace",
+}
+CRAFTED_SOURCES = {"Crafted", "Fishing", "Comprehend Scroll"}
+VENDOR_SOURCES = {"Vendor", "Reputation"}
+UNDERMINE_REAL = re.compile(r"^\d+ Tarnished Undermine Real$")
+KINDS = ("quest", "crafted", "pvp", "vendor", "dungeon", "boe", "world")
+
+
+def classify(item: dict) -> str | None:
+    """Tipo de fonte do item: quest, crafted, pvp, vendor, dungeon, boe, world ou None."""
+    source_type = item.get("source_type") or ""
+    source = item.get("source") or ""
+    bind = item.get("bind")
+    if source_type.startswith("Quest"):
+        return "quest"
+    if source_type in CRAFTED_SOURCES:
+        return "crafted"
+    if source_type == "Honor Vendor" or source == "PvP" or item.get("name", "").startswith("Premier "):
+        return "pvp"
+    if source_type in VENDOR_SOURCES or UNDERMINE_REAL.match(source_type):
+        return "vendor"
+    # "Zul'Farrak (Rare Spawn)" -> "Zul'Farrak"; "Ruins of Lordaeron / Shadowfang Keep" -> as duas.
+    places = [part.split(" (")[0].strip() for part in source_type.split(" / ")]
+    if any(place in DUNGEONS for place in places):
+        # BoE que cai em masmorra conta como BoE (como no Forever Leveling BiS).
+        return "boe" if bind == "boe" else "dungeon"
+    if bind == "boe":
+        return "boe"
+    if source_type or source:
+        return "world"
+    return None
 
 
 class ScrapeError(Exception):
@@ -248,7 +293,8 @@ def render_bis_lists(model: dict, scraped_at: str) -> str:
 def render_items(model: dict, scraped_at: str) -> str:
     out = [header(scraped_at)]
     out.append("-- ns.Items[id] = dados do wowtbc.gg, usados enquanto o cliente não carrega o item.\n"
-               "-- equip = tipo de slot do item no site; source/sourceType = de onde vem.\n")
+               "-- equip = tipo de slot do item no site; source/sourceType = de onde vem;\n"
+               "-- bind = boe/bop; kind = quest|crafted|pvp|vendor|dungeon|boe|world (classify).\n")
     out.append("ns.Items = {\n")
     for item_id in sorted(model["items"]):
         item = model["items"][item_id]
@@ -265,6 +311,11 @@ def render_items(model: dict, scraped_at: str) -> str:
             fields.append(f"source={lua_str(item['source'])}")
         if item.get("source_type"):
             fields.append(f"sourceType={lua_str(item['source_type'])}")
+        if item.get("bind"):
+            fields.append(f"bind={lua_str(item['bind'])}")
+        kind = classify(item)
+        if kind:
+            fields.append(f"kind={lua_str(kind)}")
         out.append(f"    [{item_id}] = {{{', '.join(fields)}}},\n")
     out.append("}\n")
     return "".join(out)
@@ -339,6 +390,11 @@ def main(argv: list[str] | None = None) -> int:
     write_outputs(model, args.out, scraped_at)
     print(f"{len(pages)} specs, {len(model['items'])} itens, {len(model['enchants'])} encantamentos "
           f"-> {args.out}")
+    counts: dict[str, int] = {}
+    for item in model["items"].values():
+        kind = classify(item) or "sem fonte"
+        counts[kind] = counts.get(kind, 0) + 1
+    print("fontes: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])))
     return 0
 
 

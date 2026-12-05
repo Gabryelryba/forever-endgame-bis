@@ -31,6 +31,13 @@ local function RankText(result)
     return text
 end
 
+-- Posição com a etiqueta de fonte do item (só na linha principal).
+local function RankWithSource(result, itemId)
+    local tag = ns.Sources and ns.Sources.Tag(itemId) or ""
+    local text = RankText(result)
+    return tag ~= "" and (text .. " · " .. tag) or text
+end
+
 local function GainText(result)
     if result.gain == nil then return "" end
     if result.mode == "delta" then return " (" .. Percent(result.gain) .. ")" end
@@ -96,7 +103,7 @@ function Tooltip.Lines(itemId, ctx)
     local result = ns.Ranking.Compare(itemId, ctx)
     if result then
         lines[1] = header
-        lines[2] = { left = RankText(result), color = result.isBis and GOLD or WHITE }
+        lines[2] = { left = RankWithSource(result, itemId), color = result.isBis and GOLD or WHITE }
         lines[3] = VerdictLine(result)
         local enchant = EnchantLine(ctx, result)
         if enchant then lines[#lines + 1] = enchant end

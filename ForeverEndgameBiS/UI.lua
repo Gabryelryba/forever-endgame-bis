@@ -135,6 +135,13 @@ local function SourceText(id)
     return item.source or item.sourceType or ""
 end
 
+-- "<Etiqueta> · <fonte>", sem separador sobrando quando falta um dos dois.
+local function SourceLine(id)
+    local tag, text = ns.Sources.Tag(id), SourceText(id)
+    if tag ~= "" and text ~= "" then return tag .. " · " .. text end
+    return tag ~= "" and tag or text
+end
+
 local function RankLabel(entry)
     local text = "#" .. entry.rank
     if entry.mode == "delta" and entry.delta ~= nil and entry.delta ~= 0 then
@@ -185,7 +192,7 @@ function UI.BuildList(content, width)
             local hasMore = #sorted.items > 1
             row.label:SetText((hasMore and (UI.expanded[slot] and "- " or "+ ") or "  ") .. slotInfo.label)
             FillItem(row, top.id)
-            row.sub:SetText(SourceText(top.id))
+            row.sub:SetText(SourceLine(top.id))
             local status, color = StatusOf(ctx, slot, top.id)
             row.right:SetText(status)
             SetColor(row.right, color)
@@ -206,6 +213,8 @@ function UI.BuildList(content, width)
                     Theme.Paint(alt.bg, C.panel)
                     alt.slot = nil
                     FillItem(alt, entry.id)
+                    local tag = ns.Sources.Tag(entry.id)
+                    if tag ~= "" then alt.name:SetText(alt.name:GetText() .. "  " .. tag) end
                     alt.right:SetText(RankLabel(entry))
                     SetColor(alt.right, C.muted)
                     alt.worn:SetShown(ctx.own and ns.Equipped.IsWorn(entry.id))

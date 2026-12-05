@@ -5,6 +5,7 @@ Addon de **WoW Forever** que mostra, dentro do jogo, quais itens de endgame (ní
 ## Funcionalidades
 
 - **Janela principal** (`/febis`): o melhor item de cada slot para a sua spec, com a fonte (boss, masmorra, profissão, reputação...), o encantamento recomendado e a sua situação no slot (`Equipped`, `You: #4`, `You: not listed`, `Empty`). Clique numa linha para ver as alternativas ranqueadas.
+- **Etiqueta de fonte** em cores, na janela e no tooltip: `Quest`, `Dungeon`, `Crafted`, `BoE`, `Vendor` (inclui reputação), `PvP` ou `World`.
 - **Qualquer classe e spec**: as 30 specs do site, escolhidas nos seletores do topo da janela.
 - **Tooltip**: em qualquer item da lista da sua spec aparece a posição dele (`Best in slot` ou `#3 of 10 · -2.0%`) e se ele está acima ou abaixo do item que você usa (`Upgrade over Eye of Rend (+0.5%)`).
 - **Lista única**: os itens da lista Full do site vêm primeiro e, depois, os que só existem na Realistic (que deixa de fora épicos e BoE de world drop), marcados como `Realistic`.
