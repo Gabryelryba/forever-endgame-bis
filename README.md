@@ -35,6 +35,7 @@ Use `-AddOnsPath "<pasta>"` se o jogo estiver em outro lugar, e `-Remove` para d
 | `/febis settings` | Abre as configurações |
 | `/febis minimap` | Mostra ou esconde o botão do minimapa |
 | `/febis debug` | Mostra a spec detectada e o item de cada slot no chat |
+| `/febis panel` | Mostra onde o painel do personagem se encaixou e os frames vizinhos |
 
 **Spec:** o addon tenta detectar a spec pelos talentos. Feral Tank, Survival Melee e Shockadin não têm aba própria de talentos: escolha uma delas no seletor de spec da janela (o addon pergunta se deve salvar) ou nas configurações.
 

@@ -84,7 +84,8 @@ Personagens sugeridos: **Warrior Fury**, **Druid Feral** e **Priest** (ou outro 
 - [ ] Trocar um item com o painel aberto atualiza a linha.
 - [ ] O `x` fecha o painel até a próxima abertura da janela de personagem.
 - [ ] Desligar "Panel beside the Character window" nas configurações esconde na hora.
-- [ ] Abrir o livro de magias/talentos ou o painel de outro addon ao lado: anotar se sobrepõe o painel (o painel não se reposiciona sozinho).
+- [ ] Com outro frame ou painel de addon encostado à direita da janela de personagem, o painel se encaixa depois dele, sem sobrepor (`/febis panel` lista os vizinhos encontrados).
+- [ ] Rótulos dos slots inteiros, sem corte ("Shoulder", "Trink. 1").
 
 ## Resultado
 

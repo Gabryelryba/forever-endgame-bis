@@ -108,6 +108,58 @@ T["botão fechar esconde até a próxima abertura"] = function()
     Equal(panel.shown, true, "volta ao reabrir")
 end
 
+-- Janela de personagem de 0 a 640 na horizontal, 100 a 612 na vertical.
+local function PlaceCharacterFrame()
+    CharacterFrame.left, CharacterFrame.right, CharacterFrame.top, CharacterFrame.bottom = 0, 640, 612, 100
+end
+
+local function SideFrame(state, parent, left, right)
+    local f = stubs.NewWidget(state, "Frame", parent)
+    f.left, f.right, f.top, f.bottom = left, right, 600, 120
+    return f
+end
+
+T["encaixa depois de um frame visível encostado à direita"] = function()
+    local ns, state = Start()
+    PlaceCharacterFrame()
+    SideFrame(state, CharacterFrame, 642, 692) -- coluna de 50 px de outro addon/da janela
+    CharacterFrame:Show()
+    local _, _, _, x = ns.CharacterPanel.Frame():GetPoint(1)
+    Equal(x, 52 + 2, "depois do vizinho")
+end
+
+T["encaixa depois de uma sequência de vizinhos, inclusive filhos de UIParent"] = function()
+    local ns, state = Start()
+    PlaceCharacterFrame()
+    SideFrame(state, CharacterFrame, 642, 692)
+    SideFrame(state, UIParent, 694, 900)
+    CharacterFrame:Show()
+    local _, _, _, x = ns.CharacterPanel.Frame():GetPoint(1)
+    Equal(x, 260 + 2, "depois dos dois")
+end
+
+T["ignora frames escondidos, de dentro da janela e longe dela"] = function()
+    local ns, state = Start()
+    PlaceCharacterFrame()
+    local hidden = SideFrame(state, CharacterFrame, 642, 692)
+    hidden.shown = false
+    SideFrame(state, CharacterFrame, 400, 630)  -- dentro da janela
+    SideFrame(state, UIParent, 1200, 1400)      -- longe (ex.: minimapa)
+    SideFrame(state, UIParent, 620, 1900)       -- largo demais (fundo de tela)
+    local below = SideFrame(state, UIParent, 642, 700)
+    below.top, below.bottom = 90, 10            -- abaixo da janela
+    CharacterFrame:Show()
+    local _, _, _, x = ns.CharacterPanel.Frame():GetPoint(1)
+    Equal(x, 2, "colado na janela")
+end
+
+T["fica acima dos outros filhos da janela de personagem"] = function()
+    local ns = Start()
+    CharacterFrame.level = 5
+    CharacterFrame:Show()
+    Equal(ns.CharacterPanel.Frame().level, 25, "nível do painel")
+end
+
 T["opção desligada esconde o painel"] = function()
     local ns = Start({ db = { characterPanel = false } })
     CharacterFrame:Show()
