@@ -416,20 +416,20 @@ E6 vem primeiro porque muda o ranking que a janela, o tooltip, as setas e o pain
 
 ### H6.1 — Ranking combinado
 
-1. ⬜ `H6.1.1` **[Addon] `Ranking.lua`: lista combinada por camadas**
+1. ✅ `H6.1.1` **[Addon] `Ranking.lua`: lista combinada por camadas**
    - O índice passa a ser por classe e spec (sem variante). Cada entrada guarda `tier` (1 = Full, 2 = só Realistic), `score` (da sua lista), `delta` e `list = "full"|"realistic"`.
    - Ordenação e comparação por (`tier` crescente, `score` decrescente). O `mode` de cada camada segue a regra atual (delta ou posição).
    - `Compare` devolve `gain` só quando item e equipado estão na mesma camada; entre camadas, `gain = nil` e o veredito vale pela camada.
    - Grupos `finger`/`trinket` e as listas por slot (`Ranking.Slot`) usam a mesma combinação.
    - `PlayerContext` deixa de ter `variant`.
    - **Aceite:** testes da sub-tarefa 2.
-2. ⬜ `H6.1.2` **[Addon] Testes do ranking combinado**
+2. ✅ `H6.1.2` **[Addon] Testes do ranking combinado**
    - `tests/test_ranking.lua`: um item da Full fica acima de um só da Realistic mesmo com delta menor; um item nas duas listas usa a posição da Full; equipado só da Realistic contra um item da Full vira `upgrade` sem `gain`; a camada 2 em lista sem delta usa a posição; anéis unidos com camadas.
    - **Aceite:** `lua5.1 tests/run.lua` verde.
 
 ### H6.2 — Remover a alternância e marcar a camada Realistic
 
-1. ⬜ `H6.2.1` **[Addon] Janela, tooltip, configurações e setas sem variante**
+1. ✅ `H6.2.1` **[Addon] Janela, tooltip, configurações e setas sem variante**
    - `UIControls.lua`: sai o alternador `Full | Realistic`, e os seletores se reorganizam no espaço.
    - `Options.lua`: sai a opção de lista.
    - `Core.lua`: `DB_VERSION = 2`, apagando `ns.db.variant` de quem já tinha.
@@ -437,10 +437,17 @@ E6 vem primeiro porque muda o ranking que a janela, o tooltip, as setas e o pain
    - `UI.lua`: alternativas da camada 2 mostram `Realistic` (cor apagada); encantamento da Full com a Realistic como reserva.
    - `BagMarks.lua`: sem `SETTINGS_CHANGED` de variante.
    - **Aceite:** não há mais referência a `variant` no addon; a janela mostra a lista combinada.
-2. ⬜ `H6.2.2` **[Addon] Testes e documentação da lista única**
+2. ✅ `H6.2.2` **[Addon] Testes e documentação da lista única**
    - Atualizar `tests/test_ui.lua`, `test_tooltip.lua`, `test_options.lua` e `test_bagmarks.lua`; teste da migração `dbVersion` 1 → 2.
    - README (seção de ranking e funcionalidades) e `docs/validacao.md` (tirar os itens de alternância, incluir os da lista única).
    - **Aceite:** testes verdes; documentação sem menção à alternância.
+
+**Notas de execução (E6):**
+- As duas histórias foram juntas num PR só: mudar a assinatura do ranking (sem `variant`) e tirar o alternador na mesma mudança evita deixar a `main` com um alternador que não faz nada.
+- API do ranking sem variante: `Ranking.Index(class, spec)`, `Ranking.Group(class, spec, group)`, `Ranking.Slot(class, spec, slot)` e o novo `Ranking.Enchant(class, spec, slot)` (Full, com a Realistic como reserva). As entradas ganharam `tier`, `list` e `mode` próprios; `Compare` devolve também `tier`, `list` e `equippedList`.
+- Um slot que só existe na Realistic vira uma lista só de camada 2 (o 1º dela aparece como BiS do slot).
+- Migração `dbVersion` 2 apaga `ns.db.variant`. Nas configurações, a opção de lista virou um texto explicando a lista única.
+- Janela: as alternativas da camada 2 mostram `#N · delta · Realistic` (coluna da direita mais larga). Tooltip: `#N of M · delta · Realistic`.
 
 ## Épico 7 — Etiquetas de fonte
 

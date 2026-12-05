@@ -43,19 +43,12 @@ local function Build()
 
     -- Lista e spec ---------------------------------------------------------
     local listHeader = Header(panel, "BiS list", open, -20)
-    local variant = W.Toggle(panel, {
-        { value = "full", text = "Full" }, { value = "realistic", text = "Realistic" },
-    }, 160, 22, function(value)
-        ns.db.variant = value
-        Changed()
-    end)
-    variant:SetPoint("TOPLEFT", listHeader, "BOTTOMLEFT", 0, -8)
-    local variantHint = W.Text(panel, Theme.fonts.muted)
-    variantHint:SetPoint("LEFT", variant, "RIGHT", 10, 0)
-    variantHint:SetText("Realistic leaves out epics and BoE world drops.")
+    local listHint = W.Text(panel, Theme.fonts.muted)
+    listHint:SetPoint("TOPLEFT", listHeader, "BOTTOMLEFT", 0, -8)
+    listHint:SetText("One list per slot: wowtbc.gg's Full list first, then items only on its Realistic list.")
 
     local specLabel = W.Text(panel, Theme.fonts.normal)
-    specLabel:SetPoint("TOPLEFT", variant, "BOTTOMLEFT", 0, -14)
+    specLabel:SetPoint("TOPLEFT", listHint, "BOTTOMLEFT", 0, -14)
     specLabel:SetText("Your spec:")
     local spec = W.Dropdown(panel, 180, function(value)
         ns.Player.SetOverride(value ~= AUTO and value or false)
@@ -94,7 +87,7 @@ local function Build()
     otherSpecs:SetWidth(420)
 
     panel.controls = {
-        variant = variant, spec = spec, bagMarks = bagMarks, minimap = minimap,
+        spec = spec, bagMarks = bagMarks, minimap = minimap,
         unlisted = unlisted, otherSpecs = otherSpecs,
     }
     panel:SetScript("OnShow", Options.Refresh)
@@ -115,7 +108,6 @@ function Options.Refresh()
     if not panel then return end
     local c = panel.controls
     local p = ns.Player.Get()
-    c.variant:SetValue(ns.db.variant or "full")
     local items = { { value = AUTO, text = "Automatic (talents)" } }
     for _, s in ipairs(ns.Player.SpecsOf(p.class)) do
         items[#items + 1] = { value = s.key, text = s.name }

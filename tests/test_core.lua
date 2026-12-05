@@ -38,7 +38,8 @@ T["ADDON_LOADED cria as SavedVariables com os padrões"] = function()
     Equal(ns.db, nil, "ignora outro addon")
     stubs.FireEvent(state, "ADDON_LOADED", "ForeverEndgameBiS")
     Equal(loaded, true, "LOADED disparado")
-    Equal(ForeverEndgameBiSDB.variant, "full", "variant padrão")
+    Equal(ForeverEndgameBiSDB.variant, nil, "sem variante (lista única)")
+    Equal(ForeverEndgameBiSDB.dbVersion, 2, "dbVersion")
     Equal(ForeverEndgameBiSDB.tooltip.showOtherSpecs, false, "tooltip padrão")
     Equal(ForeverEndgameBiSChar.specOverride, false, "specOverride padrão")
     Equal(ns.db, ForeverEndgameBiSDB, "ns.db")
@@ -47,14 +48,22 @@ end
 
 T["padrões não sobrescrevem o que já foi salvo"] = function()
     local ns, state = Load({
-        db = { variant = "realistic", minimap = { hide = true } },
+        db = { dbVersion = 2, bagMarks = false, minimap = { hide = true } },
         char = { specOverride = "feral-tank" },
     })
     stubs.FireEvent(state, "ADDON_LOADED", "ForeverEndgameBiS")
-    Equal(ns.db.variant, "realistic", "variant salvo")
+    Equal(ns.db.bagMarks, false, "bagMarks salvo")
     Equal(ns.db.minimap.hide, true, "minimap.hide salvo")
     Equal(ns.db.minimap.angle, 215, "minimap.angle preenchido")
     Equal(ns.char.specOverride, "feral-tank", "override salvo")
+end
+
+T["migração v1 -> v2 apaga a variante salva"] = function()
+    local ns, state = Load({ db = { dbVersion = 1, variant = "realistic", bagMarks = false } })
+    stubs.FireEvent(state, "ADDON_LOADED", "ForeverEndgameBiS")
+    Equal(ns.db.variant, nil, "variante removida")
+    Equal(ns.db.dbVersion, 2, "versão atualizada")
+    Equal(ns.db.bagMarks, false, "resto mantido")
 end
 
 T["os padrões são copiados, não compartilhados"] = function()

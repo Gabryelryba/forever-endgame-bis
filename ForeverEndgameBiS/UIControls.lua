@@ -1,5 +1,5 @@
--- Seletores da janela principal: classe, spec, "minha spec", lista
--- Completa/Realistic e a linha de informação sobre a spec do personagem.
+-- Seletores da janela principal: classe, spec, "minha spec" e a linha de
+-- informação sobre a spec do personagem. A lista é única (Full + Realistic).
 local _, ns = ...
 
 local Theme, W, UI = ns.Theme, ns.Widgets, ns.UI
@@ -54,7 +54,7 @@ end
 function UI.CreateControls(parent)
     local classDropdown, specDropdown
 
-    classDropdown = W.Dropdown(parent, 120, function(class)
+    classDropdown = W.Dropdown(parent, 150, function(class)
         local p = ns.Player.Get()
         local spec = (class == p.class) and p.spec or (ns.Player.SpecsOf(class)[1] or {}).key
         SetView(class, spec)
@@ -68,27 +68,19 @@ function UI.CreateControls(parent)
     end
     classDropdown:SetItems(classItems)
 
-    specDropdown = W.Dropdown(parent, 130, function(spec)
+    specDropdown = W.Dropdown(parent, 170, function(spec)
         local class = CurrentView()
         SetView(class, spec)
         if class == ns.Player.Get().class then AskSaveSpec(spec) end
     end)
     specDropdown:SetPoint("LEFT", classDropdown, "RIGHT", 6, 0)
 
-    local mine = W.Button(parent, "My spec", 64, 22, function()
+    local mine = W.Button(parent, "My spec", 80, 22, function()
         UI.view = nil
         UI.expanded = {}
         UI.Refresh()
     end)
     mine:SetPoint("LEFT", specDropdown, "RIGHT", 6, 0)
-
-    local variant = W.Toggle(parent, {
-        { value = "full", text = "Full" }, { value = "realistic", text = "Realistic" },
-    }, 116, 22, function(value)
-        ns.db.variant = value
-        ns.Fire("SETTINGS_CHANGED")
-    end)
-    variant:SetPoint("TOPRIGHT", 0, 0)
 
     local info = W.Text(parent, Theme.fonts.small)
     info:SetPoint("TOPLEFT", classDropdown, "BOTTOMLEFT", 2, -10)
@@ -98,10 +90,10 @@ function UI.CreateControls(parent)
         ns.Player.SetOverride(false)
         UI.Refresh()
     end)
-    auto:SetPoint("TOPRIGHT", variant, "BOTTOMRIGHT", 0, -6)
+    auto:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, -28)
 
     parent.classDropdown, parent.specDropdown = classDropdown, specDropdown
-    parent.mine, parent.variant, parent.info, parent.auto = mine, variant, info, auto
+    parent.mine, parent.info, parent.auto = mine, info, auto
 end
 
 function UI.UpdateControls(parent)
@@ -116,7 +108,6 @@ function UI.UpdateControls(parent)
     end
     parent.specDropdown:SetItems(specItems)
     parent.specDropdown:SetValue(spec)
-    parent.variant:SetValue(ns.db.variant or "full")
 
     local mineText = string.format("Your spec: %s%s|r (%s)", Theme.Hex(Theme.ClassColor(p.class)),
         ns.Player.SpecName(p.class, p.spec), SOURCE_LABEL[p.source] or p.source)

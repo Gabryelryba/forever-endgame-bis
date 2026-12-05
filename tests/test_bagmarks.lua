@@ -91,13 +91,10 @@ T["desligar nas configurações remove todas"] = function()
     Equal(ns.BagMarks.HasArrow(buttons[1]), true, "de volta")
 end
 
-T["segue a variante escolhida"] = function()
+T["usa a lista única"] = function()
     local ns, state, bag, buttons = Start({ inventory = { [1] = 100 } })
     bag:UpdateItems()
-    Equal(ns.BagMarks.HasArrow(buttons[2]), false, "full: 103 abaixo do BiS")
-    ns.db.variant = "realistic"
-    ns.Fire("SETTINGS_CHANGED")
-    Equal(ns.BagMarks.HasArrow(buttons[2]), true, "realistic: 103 é BiS e 100 não está na lista")
+    Equal(ns.BagMarks.HasArrow(buttons[2]), false, "103 da Full abaixo do BiS equipado")
 end
 
 T["slot vazio não marca"] = function()

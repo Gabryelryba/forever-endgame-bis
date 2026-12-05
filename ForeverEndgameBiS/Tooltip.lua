@@ -12,8 +12,6 @@ local GREEN = { 0.25, 0.85, 0.35 }
 local YELLOW = { 1, 0.82, 0.25 }
 local RED = { 0.95, 0.35, 0.30 }
 
-local VARIANT_LABEL = { full = "Full", realistic = "Realistic" }
-
 local function Percent(value)
     return string.format("%+.1f%%", value)
 end
@@ -27,7 +25,10 @@ end
 local function RankText(result)
     local text = result.isBis and "Best in slot" or string.format("#%d of %d", result.rank, result.total)
     local delta = DeltaText(result)
-    return delta and (text .. " · " .. delta) or text
+    if delta then text = text .. " · " .. delta end
+    -- Itens que só existem na lista Realistic (camada 2).
+    if result.list == "realistic" then text = text .. " · Realistic" end
+    return text
 end
 
 local function GainText(result)
@@ -58,9 +59,8 @@ local function VerdictLine(result)
 end
 
 local function EnchantLine(ctx, result)
-    local lists = ns.BisLists[ctx.class][ctx.spec][ctx.variant]
-    local group = ns.Ranking.Group(ctx.class, ctx.spec, ctx.variant, result.group)
-    local enchantId = group and lists.enchants[group.slots[1]]
+    local group = ns.Ranking.Group(ctx.class, ctx.spec, result.group)
+    local enchantId = group and ns.Ranking.Enchant(ctx.class, ctx.spec, group.slots[1])
     local enchant = enchantId and ns.Enchants and ns.Enchants[enchantId]
     if not enchant then return nil end
     return { left = "Enchant: " .. enchant.name, color = GREY }
@@ -70,7 +70,7 @@ local function OtherSpecLines(ctx, lines)
     for _, spec in ipairs(ns.Player.SpecsOf(ctx.class)) do
         if spec.key ~= ctx.spec then
             local other = {
-                class = ctx.class, spec = spec.key, variant = ctx.variant, equipped = ctx.equipped,
+                class = ctx.class, spec = spec.key, equipped = ctx.equipped,
             }
             local result = ns.Ranking.Compare(ctx.itemId, other)
             if result then
@@ -89,7 +89,7 @@ function Tooltip.Lines(itemId, ctx)
     local settings = (ns.db and ns.db.tooltip) or {}
     local specName = ns.Player.SpecName(ctx.class, ctx.spec)
     local header = {
-        left = "Endgame BiS", right = specName .. " · " .. (VARIANT_LABEL[ctx.variant] or ctx.variant),
+        left = "Endgame BiS", right = specName,
         color = GOLD, rightColor = GREY,
     }
 

@@ -25,7 +25,7 @@ Personagens sugeridos: **Warrior Fury**, **Druid Feral** e **Priest** (ou outro 
 
 ## 3. Tooltip (`H2.2`)
 
-- [ ] Passar o mouse num item da lista mostra o bloco `Endgame BiS | <Spec> · Full`.
+- [ ] Passar o mouse num item da lista mostra o bloco `Endgame BiS | <Spec>`.
 - [ ] Item BiS mostra `Best in slot`; alternativa mostra `#N of M` e o delta.
 - [ ] Veredito certo contra o equipado: `Upgrade over ...`, `Below ...`, `Equipped`, `Upgrade: slot is empty`.
 - [ ] Anéis e trinkets comparam com o pior dos dois equipados.
@@ -44,7 +44,8 @@ Personagens sugeridos: **Warrior Fury**, **Druid Feral** e **Priest** (ou outro 
 - [ ] Seletor de classe: dá para ver as 30 specs; outra classe não mostra a situação do personagem.
 - [ ] Escolher outra spec da própria classe pergunta se deve salvar; `Use talents` volta ao automático.
 - [ ] Druid Feral: salvar `Feral Tank` muda a lista, o tooltip e as setas.
-- [ ] `Full | Realistic` muda a lista na hora, e o tooltip segue.
+- [ ] Lista única: os itens só da Realistic aparecem no fim das alternativas com a marca `Realistic`, e o tooltip deles mostra `· Realistic`.
+- [ ] Não há mais alternador Full/Realistic na janela nem nas configurações; quem tinha escolhido Realistic antes não tem erro ao logar.
 - [ ] Rodapé mostra `Data: wowtbc.gg · scraped <data>`.
 
 ## 5. Minimapa, comandos e atalho (`H4.1`)

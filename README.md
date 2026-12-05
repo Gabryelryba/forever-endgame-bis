@@ -7,7 +7,7 @@ Addon de **WoW Forever** que mostra, dentro do jogo, quais itens de endgame (ní
 - **Janela principal** (`/febis`): o melhor item de cada slot para a sua spec, com a fonte (boss, masmorra, profissão, reputação...), o encantamento recomendado e a sua situação no slot (`Equipped`, `You: #4`, `You: not listed`, `Empty`). Clique numa linha para ver as alternativas ranqueadas.
 - **Qualquer classe e spec**: as 30 specs do site, escolhidas nos seletores do topo da janela.
 - **Tooltip**: em qualquer item da lista da sua spec aparece a posição dele (`Best in slot` ou `#3 of 10 · -2.0%`) e se ele está acima ou abaixo do item que você usa (`Upgrade over Eye of Rend (+0.5%)`).
-- **Listas Full e Realistic**: a Realistic deixa de fora épicos e BoE de world drop. Alterne na janela ou nas configurações.
+- **Lista única**: os itens da lista Full do site vêm primeiro e, depois, os que só existem na Realistic (que deixa de fora épicos e BoE de world drop), marcados como `Realistic`.
 - **Setas de upgrade nas bolsas** padrão do jogo.
 - **Botão no minimapa**, entrada no compartimento de addons e atalho de teclado.
 
@@ -36,7 +36,7 @@ Use `-AddOnsPath "<pasta>"` se o jogo estiver em outro lugar, e `-Remove` para d
 
 **Spec:** o addon tenta detectar a spec pelos talentos. Feral Tank, Survival Melee e Shockadin não têm aba própria de talentos: escolha uma delas no seletor de spec da janela (o addon pergunta se deve salvar) ou nas configurações.
 
-**Ranking:** nas listas simuladas pelo site, cada alternativa tem uma diferença em % para o BiS (`delta`), e o ranking segue essa diferença. Por isso um item PvP "Premier" com `+1.5%` aparece acima do BiS que o site lista. Nas listas sem simulação (ex.: Holy Paladin) vale a posição na lista do site. Anéis e trinkets são comparados com o pior dos dois que você usa.
+**Ranking:** nas listas simuladas pelo site, cada alternativa tem uma diferença em % para o BiS (`delta`), e o ranking segue essa diferença. Por isso um item PvP "Premier" com `+1.5%` aparece acima do BiS que o site lista. Nas listas sem simulação (ex.: Holy Paladin) vale a posição na lista do site. Anéis e trinkets são comparados com o pior dos dois que você usa. Qualquer item da lista Full fica acima de um que só está na Realistic; entre os dois, o veredito sai sem %.
 
 ## Atualizar os dados
 
