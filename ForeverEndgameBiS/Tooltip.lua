@@ -152,10 +152,27 @@ local function ItemIdOf(tooltip, data)
     return nil
 end
 
--- Chamado pelos hooks. Só o tooltip principal e o de link no chat: os de
--- comparação (ShoppingTooltip) repetiriam o bloco.
+-- Tooltips de comparação ("Equipped"/"Currently Equipped") do jogo.
+local COMPARISON_NAMES = {
+    "ShoppingTooltip1", "ShoppingTooltip2", "ItemRefShoppingTooltip1", "ItemRefShoppingTooltip2",
+}
+
+-- Tooltips que recebem o bloco: o principal, o de link no chat e os de
+-- comparação ao lado deles (identificados também pelo nome, para cobrir
+-- variações do cliente).
+function Tooltip.IsSupported(tooltip)
+    if not tooltip then return false end
+    if tooltip == GameTooltip or tooltip == ItemRefTooltip then return true end
+    for _, name in ipairs(COMPARISON_NAMES) do
+        if tooltip == _G[name] then return true end
+    end
+    local name = tooltip.GetName and tooltip:GetName()
+    return type(name) == "string" and name:find("ShoppingTooltip%d") ~= nil
+end
+
+-- Chamado pelos hooks.
 function Tooltip.OnItem(tooltip, data)
-    if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end
+    if not Tooltip.IsSupported(tooltip) then return end
     if not ns.db then return end
     local ok, err = pcall(function()
         local itemId = ItemIdOf(tooltip, data)
@@ -176,7 +193,9 @@ function Tooltip.Hook()
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
         TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, Tooltip.OnItem)
     else
-        for _, tooltip in ipairs({ GameTooltip, ItemRefTooltip }) do
+        local tooltips = { GameTooltip, ItemRefTooltip }
+        for _, name in ipairs(COMPARISON_NAMES) do tooltips[#tooltips + 1] = _G[name] end
+        for _, tooltip in pairs(tooltips) do
             if tooltip and tooltip.HookScript then
                 tooltip:HookScript("OnTooltipSetItem", Tooltip.OnItem)
             end

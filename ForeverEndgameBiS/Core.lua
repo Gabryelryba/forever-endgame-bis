@@ -129,7 +129,7 @@ end)
 -- SavedVariables
 ---------------------------------------------------------------------------
 
-ns.DB_VERSION = 2
+ns.DB_VERSION = 3
 
 -- Configurações da conta (ForeverEndgameBiSDB).
 ns.ACCOUNT_DEFAULTS = {
@@ -139,7 +139,7 @@ ns.ACCOUNT_DEFAULTS = {
     minimap = { hide = false, angle = 215 },
     window = {},               -- posição da janela principal
     tooltip = {
-        showUnlisted = false,  -- linha cinza "Fora da lista"
+        showUnlisted = true,   -- linha cinza "Not on the <Spec> list"
         showOtherSpecs = false -- outras specs da mesma classe
     },
 }
@@ -180,6 +180,10 @@ local function InitSavedVariables()
     if saved < 2 then
         -- v2: lista única Full + Realistic; a escolha de variante deixou de existir.
         ns.db.variant = nil
+    end
+    if saved < 3 then
+        -- v3: a linha "Not on the <Spec> list" passou a vir ligada (revisão em jogo).
+        ns.db.tooltip.showUnlisted = true
     end
     ns.db.dbVersion = ns.DB_VERSION
 end

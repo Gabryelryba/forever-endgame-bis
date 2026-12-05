@@ -120,13 +120,40 @@ T["etiqueta de fonte na linha de posição"] = function()
     Equal(Texts(ns.Tooltip.Lines(103))[2], "#3 of 4 · -2.0%", "sem fonte, sem etiqueta")
 end
 
-T["item fora da lista: nada, ou linha cinza se configurado"] = function()
+T["item fora da lista: linha cinza por padrão, nada se desligado"] = function()
     local ns = Start()
-    Equal(#ns.Tooltip.Lines(999), 0, "sem linhas")
-    ns.db.tooltip.showUnlisted = true
     local t = Texts(ns.Tooltip.Lines(999))
+    Equal(t[1], "Endgame BiS | Fury", "cabeçalho")
     Equal(t[2], "Not on the Fury list", "linha cinza")
     Equal(#ns.Tooltip.Lines(12345), 0, "item desconhecido continua sem linhas")
+    ns.db.tooltip.showUnlisted = false
+    Equal(#ns.Tooltip.Lines(999), 0, "desligado: sem linhas")
+end
+
+T["tooltips de comparação também recebem o bloco"] = function()
+    local ns = Start({ inventory = { [1] = 100 } })
+    local function Tip(name)
+        local added = {}
+        local tip = {
+            NumLines = function() return #added end,
+            AddLine = function(_, text) added[#added + 1] = text end,
+            AddDoubleLine = function(_, l, r) added[#added + 1] = l .. " | " .. r end,
+            Show = function() end,
+            GetName = function() return name end,
+        }
+        return tip, added
+    end
+    local shopping, added = Tip("ShoppingTooltip1")
+    ShoppingTooltip1 = shopping
+    ns.Tooltip.OnItem(shopping, { id = 100 })
+    Equal(added[2], "Endgame BiS | Fury", "ShoppingTooltip1")
+    Equal(added[4], "Equipped", "veredito do equipado")
+    local other, otherAdded = Tip("SomeAddonTooltip")
+    ns.Tooltip.OnItem(other, { id = 100 })
+    Equal(#otherAdded, 0, "nome que não é de comparação é ignorado")
+    local renamed, renamedAdded = Tip("SomeSkinShoppingTooltip2")
+    ns.Tooltip.OnItem(renamed, { id = 100 })
+    assert(#renamedAdded > 0, "comparação reconhecida pelo nome")
 end
 
 T["outras specs da classe quando ligado"] = function()
