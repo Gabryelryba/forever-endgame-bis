@@ -45,6 +45,13 @@ end
 -- própria janela que passam da borda), em vez de ficar por cima deles.
 ---------------------------------------------------------------------------
 
+local MAX_OFFSET = 420 -- nunca empurra o painel mais que isso para a direita
+
+-- Frames protegidos do jogo dão erro quando um addon lê a posição deles.
+local function Forbidden(f)
+    return f.IsForbidden ~= nil and f:IsForbidden() == true
+end
+
 -- Bordas de um frame em coordenadas de tela: left, right, top, bottom (ou nil).
 local function ScreenRect(f)
     if not (f.GetLeft and f.GetRight and f.GetTop and f.GetBottom) then return nil end
@@ -70,58 +77,86 @@ local function Visible(f)
     return true
 end
 
+-- Retângulo de um candidato válido, ou nil. Qualquer erro ao ler o frame
+-- (protegido, de outro addon) só descarta esse frame.
+local function CandidateRect(f)
+    local ok, left, right, top, bottom = pcall(function()
+        if Forbidden(f) or f == CharacterFrame or IsOurs(f) or not Visible(f) then return nil end
+        return ScreenRect(f)
+    end)
+    if ok then return left, right, top, bottom end
+    return nil
+end
+
 -- Frames candidatos: filhos da janela de personagem (até 3 níveis) e filhos de UIParent.
 local function Candidates()
     local list = {}
+    local function Children(parent)
+        local ok, result = pcall(function()
+            if Forbidden(parent) or not parent.GetChildren then return {} end
+            return { parent:GetChildren() }
+        end)
+        return ok and result or {}
+    end
     local function Walk(parent, depth)
-        if depth > 3 or not parent.GetChildren then return end
-        for _, child in ipairs({ parent:GetChildren() }) do
+        if depth > 3 then return end
+        for _, child in ipairs(Children(parent)) do
             list[#list + 1] = child
             Walk(child, depth + 1)
         end
     end
     Walk(CharacterFrame, 1)
-    if UIParent and UIParent.GetChildren then
-        for _, child in ipairs({ UIParent:GetChildren() }) do list[#list + 1] = child end
+    if UIParent then
+        for _, child in ipairs(Children(UIParent)) do list[#list + 1] = child end
     end
     return list
 end
 
--- Distância (em unidades da janela de personagem) entre a borda direita dela
--- e o fim do último frame visível encostado em sequência do lado direito.
-function Panel.DockOffset()
+local function ComputeOffset()
     local cfLeft, cfRight, cfTop, cfBottom = ScreenRect(CharacterFrame)
     if not cfRight then return GAP end
     local scale = (CharacterFrame.GetEffectiveScale and CharacterFrame:GetEffectiveScale()) or 1
     local edge = cfRight
-    local candidates = Candidates()
+    local rects = {}
+    for _, f in ipairs(Candidates()) do
+        local left, right, top, bottom = CandidateRect(f)
+        if left then rects[#rects + 1] = { f = f, left = left, right = right, top = top, bottom = bottom } end
+    end
     Panel.neighbors = {}
     local moved = true
     while moved do
         moved = false
-        for _, f in ipairs(candidates) do
-            if f ~= CharacterFrame and not IsOurs(f) and Visible(f) then
-                local left, right, top, bottom = ScreenRect(f)
-                -- Começa perto da borda atual, termina depois dela, e divide altura com a janela.
-                -- Frames muito largos (fundos de tela, barras) não contam: empurrariam o painel para fora.
-                if left and right - left <= 400 * scale
-                    and left >= cfRight - 60 * scale and left <= edge + 6 * scale and right > edge + 1
-                    and bottom < cfTop and top > cfBottom then
-                    edge = right
-                    moved = true
-                    local name = f.GetName and f:GetName()
-                    Panel.neighbors[#Panel.neighbors + 1] = name or "(unnamed frame)"
-                end
+        for _, r in ipairs(rects) do
+            -- Começa perto da borda atual, termina depois dela, e divide altura com a janela.
+            -- Frames muito largos (fundos de tela, barras) não contam: empurrariam o painel para fora.
+            if r.right - r.left <= 400 * scale
+                and r.left >= cfRight - 60 * scale and r.left <= edge + 6 * scale and r.right > edge + 1
+                and r.bottom < cfTop and r.top > cfBottom then
+                edge = r.right
+                moved = true
+                local ok, name = pcall(function() return r.f.GetName and r.f:GetName() end)
+                Panel.neighbors[#Panel.neighbors + 1] = (ok and name) or "(unnamed frame)"
             end
         end
     end
-    return (edge - cfRight) / scale + GAP
+    return math.min(MAX_OFFSET, (edge - cfRight) / scale + GAP)
+end
+
+-- Distância (em unidades da janela de personagem) entre a borda direita dela
+-- e o fim do último frame visível encostado em sequência do lado direito.
+-- Se algo der errado, o painel fica colado na janela (nunca sem posição).
+function Panel.DockOffset()
+    local ok, offset = pcall(ComputeOffset)
+    if ok and type(offset) == "number" then return offset end
+    Panel.dockError = offset
+    return GAP
 end
 
 function Panel.Dock()
     if not frame then return end
+    local offset = Panel.DockOffset() -- calcula antes de soltar a âncora atual
     frame:ClearAllPoints()
-    frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", Panel.DockOffset(), 0)
+    frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", offset, 0)
 end
 
 -- Posição do equipado no slot: texto e cor.
@@ -183,6 +218,7 @@ local function Create()
     frame = CreateFrame("Frame", "ForeverEndgameBiSCharacterPanel", CharacterFrame)
     frame:SetWidth(WIDTH)
     frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", GAP, 0)
+    if frame.SetClampedToScreen then frame:SetClampedToScreen(true) end
     -- Acima dos outros filhos da janela de personagem, para nada atravessar o painel.
     if frame.SetFrameLevel and CharacterFrame.GetFrameLevel then
         frame:SetFrameLevel((CharacterFrame:GetFrameLevel() or 0) + 20)
@@ -268,8 +304,8 @@ function Panel.Update()
     if open and Enabled() and not dismissed then
         if not frame then Create() end
         frame:Show()
-        Panel.Dock()
         Panel.Refresh()
+        Panel.Dock()
     elseif frame then
         frame:Hide()
     end
@@ -317,6 +353,7 @@ ns.Commands.Register("panel", function()
     local list = Panel.neighbors or {}
     ns.Printf("panel offset %.0f; neighbors on the right: %s", Panel.DockOffset(),
         #list > 0 and table.concat(list, ", ") or "none")
+    if Panel.dockError then ns.Print("dock error: " .. tostring(Panel.dockError)) end
 end)
 ns.On("GEAR_CHANGED", Panel.Refresh)
 ns.On("SPEC_CHANGED", Panel.Refresh)

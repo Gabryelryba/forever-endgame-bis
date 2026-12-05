@@ -530,3 +530,10 @@ Na revisão, a coluna de rótulos do painel aparecia atravessada por ícones gra
 - **Nível:** `SetFrameLevel` 20 acima da janela de personagem, para nada atravessar o painel.
 - **Rótulos:** coluna de 62 px e painel de 320 px.
 - **Diagnóstico:** `/febis panel` mostra o deslocamento e os nomes dos frames vizinhos encontrados.
+
+## 2026-12-05 — painel sumiu depois do encaixe
+
+Depois do PR #18, o painel deixou de aparecer. Causa provável: ao ler a posição de frames vizinhos, um frame protegido do jogo (forbidden) ou de outro addon dava erro. Como a âncora era removida antes do cálculo, o painel ficava sem posição e invisível. Correção (branch `fix/painel-encaixe-seguro`):
+- Cada frame é lido dentro de `pcall`, e frames protegidos (`IsForbidden`) são pulados. Se o cálculo inteiro falhar, o painel fica colado na janela (deslocamento 2) e `/febis panel` mostra o erro.
+- O deslocamento é calculado antes de soltar a âncora; o painel é mostrado e preenchido antes do encaixe.
+- Deslocamento limitado a 420 e `SetClampedToScreen`, para o painel nunca ir para fora da tela.

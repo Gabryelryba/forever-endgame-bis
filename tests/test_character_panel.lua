@@ -153,6 +153,47 @@ T["ignora frames escondidos, de dentro da janela e longe dela"] = function()
     Equal(x, 2, "colado na janela")
 end
 
+T["frame protegido ou com erro não some com o painel"] = function()
+    local ns, state = Start()
+    PlaceCharacterFrame()
+    local forbidden = SideFrame(state, UIParent, 642, 692)
+    forbidden.IsForbidden = function() return true end
+    forbidden.GetLeft = function() error("Attempt to access forbidden object") end
+    local broken = SideFrame(state, CharacterFrame, 642, 692)
+    broken.GetRight = function() error("broken addon frame") end
+    CharacterFrame:Show()
+    local panel = ns.CharacterPanel.Frame()
+    Equal(panel.shown, true, "visível")
+    local point, _, _, x = panel:GetPoint(1)
+    Equal(point, "TOPLEFT", "ancorado")
+    Equal(x, 2, "colado na janela")
+end
+
+T["se o cálculo do encaixe falhar, o painel fica colado e visível"] = function()
+    local ns = Start()
+    PlaceCharacterFrame()
+    CharacterFrame.GetEffectiveScale = function() error("falha inesperada") end
+    CharacterFrame:Show()
+    local panel = ns.CharacterPanel.Frame()
+    Equal(panel.shown, true, "visível")
+    local _, _, _, x = panel:GetPoint(1)
+    Equal(x, 2, "posição de reserva")
+    Equal(#panel.rows, #ns.SLOTS, "linhas preenchidas")
+end
+
+T["sequência longa de vizinhos não empurra o painel para longe"] = function()
+    local ns, state = Start()
+    PlaceCharacterFrame()
+    local left = 642
+    for _ = 1, 6 do
+        SideFrame(state, UIParent, left, left + 200)
+        left = left + 202
+    end
+    CharacterFrame:Show()
+    local _, _, _, x = ns.CharacterPanel.Frame():GetPoint(1)
+    Equal(x, 420, "limite do deslocamento")
+end
+
 T["fica acima dos outros filhos da janela de personagem"] = function()
     local ns = Start()
     CharacterFrame.level = 5
