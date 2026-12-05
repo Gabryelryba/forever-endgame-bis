@@ -135,6 +135,7 @@ ns.DB_VERSION = 2
 ns.ACCOUNT_DEFAULTS = {
     dbVersion = ns.DB_VERSION,
     bagMarks = true,           -- setas de upgrade nas bolsas
+    characterPanel = true,     -- painel ao lado da janela de personagem
     minimap = { hide = false, angle = 215 },
     window = {},               -- posição da janela principal
     tooltip = {

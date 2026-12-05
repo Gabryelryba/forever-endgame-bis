@@ -17,6 +17,7 @@ local frame -- criado na primeira abertura
 -- Spec mostrada na janela: { class, spec }. nil = a do personagem.
 UI.view = nil
 UI.expanded = {}
+UI.slotOffsets = {} -- [slot] = posição vertical da linha do slot na lista
 
 function UI.ViewContext()
     local p = ns.Player.Get()
@@ -172,6 +173,7 @@ end
 -- Desenha a lista de slots. Retorna a altura usada.
 function UI.BuildList(content, width)
     ReleaseAll()
+    UI.slotOffsets = {}
     local ctx = UI.ViewContext()
     local y = 0
     if not (ns.BisLists[ctx.class] and ns.BisLists[ctx.class][ctx.spec]) then return 0 end
@@ -182,6 +184,7 @@ function UI.BuildList(content, width)
         local sorted = ns.Ranking.Slot(ctx.class, ctx.spec, slot)
         if sorted and sorted.items[1] then
             local top = sorted.items[1]
+            UI.slotOffsets[slot] = y
             local row = Acquire("main", content)
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y)
@@ -286,6 +289,19 @@ end
 
 function UI.Hide()
     if frame then frame:Hide() end
+end
+
+-- Abre a janela na spec do personagem, com o slot expandido e rolado até ele.
+function UI.FocusSlot(slot)
+    UI.view = nil
+    UI.expanded = { [slot] = true }
+    if UI.IsShown() then UI.Refresh() else UI.Show() end
+    local offset = UI.slotOffsets[slot]
+    if offset and frame and frame.scroll then
+        local scroll = frame.scroll
+        local maxScroll = math.max(0, (scroll.content:GetHeight() or 0) - (scroll:GetHeight() or 0))
+        scroll:SetVerticalScroll(math.min(offset, maxScroll))
+    end
 end
 
 function UI.Toggle()
