@@ -44,11 +44,11 @@ Ao mudar o status de um card, atualize o ícone na sub-tarefa e a tabela abaixo.
 | `H5.1.1` | README completo | 🔍 | PR do `H5.1` | screenshots depois da revisão em jogo |
 | `H5.1.2` | CI e release por tag | 🔍 | PR do `H5.1` | tag `v0.1.0` só depois da revisão em jogo |
 | `H5.1.3` | Checklist de validação em jogo | 🔍 | PR do `H5.1` | ⏳ preencher na revisão |
-| `H6.1.1` – `H6.1.2` | Ranking combinado Full + Realistic | 🔍 | commit local, aguardando push | ⏳ |
-| `H6.2.1` – `H6.2.2` | Remover alternância, marcar Realistic | 🔍 | commit local, aguardando push | ⏳ |
-| `H7.1.1` – `H7.1.2` | Classificação de fonte no scraper | 🔍 | commit local, aguardando push | ➖ |
-| `H7.2.1` – `H7.2.2` | Etiquetas na janela e no tooltip | 🔍 | commit local, aguardando push | ⏳ |
-| `H8.1.1` – `H8.1.3` | Painel ao lado da janela de personagem | 🔍 | commit local, aguardando push | ⏳ |
+| `H6.1.1` – `H6.1.2` | Ranking combinado Full + Realistic | ✅ | [#14](https://github.com/Gabryelryba/forever-endgame-bis/pull/14) | ⏳ |
+| `H6.2.1` – `H6.2.2` | Remover alternância, marcar Realistic | ✅ | [#14](https://github.com/Gabryelryba/forever-endgame-bis/pull/14) | ⏳ |
+| `H7.1.1` – `H7.1.2` | Classificação de fonte no scraper | ✅ | [#15](https://github.com/Gabryelryba/forever-endgame-bis/pull/15) | ➖ |
+| `H7.2.1` – `H7.2.2` | Etiquetas na janela e no tooltip | ✅ | [#15](https://github.com/Gabryelryba/forever-endgame-bis/pull/15) | ⏳ |
+| `H8.1.1` – `H8.1.3` | Painel ao lado da janela de personagem | ✅ | [#16](https://github.com/Gabryelryba/forever-endgame-bis/pull/16) | ⏳ |
 
 ## Decisões tomadas
 
