@@ -30,7 +30,8 @@ Personagens sugeridos: **Warrior Fury**, **Druid Feral** e **Priest** (ou outro 
 - [ ] Veredito certo contra o equipado: `Upgrade over ...`, `Below ...`, `Equipped`, `Upgrade: slot is empty`.
 - [ ] Anéis e trinkets comparam com o pior dos dois equipados.
 - [ ] Funciona em: bolsa, link no chat, janela de loot, vendedor e painel do personagem.
-- [ ] Os tooltips de comparação (ao lado) não repetem o bloco.
+- [ ] O tooltip de comparação "Equipped" (ao lado) também mostra o bloco, com `Equipped` no veredito.
+- [ ] Item de endgame fora da lista da sua spec (ex.: Verek's Loyal Wraps para Paladin) mostra `Not on the <Spec> list`.
 - [ ] Holy Paladin (lista sem delta): mostra só a posição, sem %.
 - [ ] A linha de posição traz a etiqueta de fonte colorida (ex.: `#3 of 12 · -2.0% · Dungeon`); item sem fonte no site não mostra etiqueta.
 

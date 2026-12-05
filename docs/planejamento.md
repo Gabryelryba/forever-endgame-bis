@@ -511,3 +511,14 @@ E6 vem primeiro porque muda o ranking que a janela, o tooltip, as setas e o pain
 - A linha `Best:` aparece só quando o 1º da lista do slot é de fato upgrade sobre o equipado (`Ranking.Compare`), o que também resolve anéis e trinkets.
 - Shift+clique numa linha linka o item equipado no chat; clique simples chama `ns.UI.FocusSlot(slot)`, que abre a janela na spec do personagem, expande o slot e rola até ele.
 - Opção `ns.db.characterPanel` (padrão `true`) com checkbox nas configurações. Sem etiqueta de fonte no painel, conforme decisão 9.
+
+---
+
+# Ajustes da revisão em jogo
+
+## 2026-12-05 — tooltip
+
+Na revisão, um item de masmorra (Verek's Loyal Wraps, que não está em nenhuma lista de Paladin) e o tooltip de comparação "Equipped" não mostravam nada, o que pareceu defeito. Mudanças (branch `feature/tooltip-ajustes-revisao`):
+- A linha cinza `Not on the <Spec> list` passa a vir **ligada** (`ns.db.tooltip.showUnlisted = true`), com migração `dbVersion` 3 que a liga para quem já tinha o addon. Quem desligar depois nas configurações continua com ela desligada.
+- O bloco também aparece nos **tooltips de comparação** (`ShoppingTooltip1/2`, `ItemRefShoppingTooltip1/2`, e qualquer tooltip cujo nome contenha `ShoppingTooltip<n>`). Isso reverte a escolha registrada nas notas de `H2.2`.
+
