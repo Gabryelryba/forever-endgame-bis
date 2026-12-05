@@ -17,6 +17,22 @@ local VALID_SLOTS = {
 
 local T = {}
 
+local VALID_KINDS = { quest = true, crafted = true, pvp = true, vendor = true, dungeon = true, boe = true, world = true }
+
+T["kind e bind dos itens têm valores válidos"] = function()
+    local ns = LoadData()
+    local withKind = 0
+    for id, item in pairs(ns.Items) do
+        if item.kind ~= nil then
+            assert(VALID_KINDS[item.kind], "kind inválido em " .. id .. ": " .. tostring(item.kind))
+            withKind = withKind + 1
+        end
+        assert(item.bind == nil or item.bind == "boe" or item.bind == "bop" or item.bind == "boq",
+            "bind inválido em " .. id)
+    end
+    assert(withKind > 0, "nenhum item classificado")
+end
+
 T["todas as specs da SpecList têm as duas variantes"] = function()
     local ns = LoadData()
     local count = 0

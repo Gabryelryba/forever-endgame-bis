@@ -1,4 +1,4 @@
--- GERADO por tools/scraper/scrape.py em 2026-12-04. Não editar;
+-- GERADO por tools/scraper/scrape.py em 2026-12-05. Não editar;
 -- correções manuais vão em Data/Overrides.lua.
 local _, ns = ...
 

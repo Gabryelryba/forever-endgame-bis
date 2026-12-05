@@ -455,14 +455,19 @@ E6 vem primeiro porque muda o ranking que a janela, o tooltip, as setas e o pain
 
 ### H7.1 — Classificação no scraper
 
-1. ⬜ `H7.1.1` **[Scraper] Guardar `bind` e classificar `kind`**
+1. ✅ `H7.1.1` **[Scraper] Guardar `bind` e classificar `kind`**
    - `tools/scraper/scrape.py`: função `classify(item) -> kind` com as regras da decisão 9, a lista fixa `DUNGEONS` e os padrões de vendor e PvP.
    - `ns.Items[id]` ganha `bind` e `kind`. Regenerar `ForeverEndgameBiS/Data/`.
    - **Aceite:** todo item com fonte conhecida tem `kind`; o script mostra a contagem por tipo no final.
-2. ⬜ `H7.1.2` **[Scraper] Testes da classificação**
+2. ✅ `H7.1.2` **[Scraper] Testes da classificação**
    - `tools/scraper/tests/test_scrape.py`: casos de cada regra ("Quest (Horde)", "Crafted", "Honor Vendor", "75 Tarnished Undermine Real", "Blackrock Depths" BoP e BoE, "World drop", "Wetlands (Rare Spawn)" BoP, item sem fonte).
    - `tests/test_data.lua`: `kind` sempre num dos valores válidos.
    - **Aceite:** testes Python e Lua verdes.
+
+**Notas de execução (H7.1):**
+- `classify(item)` em `scrape.py` com as regras da decisão 9; `"Zul'Farrak (Rare Spawn)"` e `"Ruins of Lordaeron / Shadowfang Keep"` são reconhecidos pelo nome da masmorra. A lista `DUNGEONS` inclui também `Dungeons` (fonte genérica do site) e as duas grafias de Shaper's Terrace.
+- Classificação na extração atual: dungeon 540, quest 354, crafted 240, pvp 168, boe 164, vendor 113, world 19, sem fonte 5. O script mostra essa contagem no final.
+- `ns.Items` ganhou `bind` e `kind`.
 
 ### H7.2 — Etiquetas na janela e no tooltip
 

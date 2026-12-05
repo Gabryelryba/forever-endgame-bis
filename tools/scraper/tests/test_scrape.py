@@ -111,5 +111,46 @@ class RenderTests(unittest.TestCase):
                 self.assertTrue((out / name).exists(), name)
 
 
+class ClassifyTests(unittest.TestCase):
+    def kind(self, **item):
+        item.setdefault("name", "Item")
+        return scrape.classify(item)
+
+    def test_quest(self):
+        self.assertEqual(self.kind(source_type="Quest (Horde)", bind="bop"), "quest")
+
+    def test_crafted(self):
+        self.assertEqual(self.kind(source_type="Crafted", bind="boe"), "crafted")
+        self.assertEqual(self.kind(source_type="Fishing"), "crafted")
+
+    def test_pvp(self):
+        self.assertEqual(self.kind(source="PvP", source_type="Honor Vendor"), "pvp")
+        self.assertEqual(self.kind(name="Premier Warlord's Helm", source_type=""), "pvp")
+
+    def test_vendor(self):
+        self.assertEqual(self.kind(source_type="Reputation"), "vendor")
+        self.assertEqual(self.kind(source_type="75 Tarnished Undermine Real"), "vendor")
+
+    def test_dungeon_bop_e_boe(self):
+        self.assertEqual(self.kind(source_type="Blackrock Depths", bind="bop"), "dungeon")
+        self.assertEqual(self.kind(source_type="Blackrock Depths", bind="boe"), "boe")
+        self.assertEqual(self.kind(source_type="Zul'Farrak (Rare Spawn)", bind="bop"), "dungeon")
+        self.assertEqual(self.kind(source_type="Ruins of Lordaeron / Shadowfang Keep", bind="bop"), "dungeon")
+        self.assertEqual(self.kind(source_type="Blackmaw Hold", bind="bop"), "dungeon")
+
+    def test_boe_e_world(self):
+        self.assertEqual(self.kind(source="World drop", bind="boe"), "boe")
+        self.assertEqual(self.kind(source_type="Wetlands (Rare Spawn)", bind="boe"), "boe")
+        self.assertEqual(self.kind(source_type="Wetlands (Rare Spawn)", bind="bop"), "world")
+
+    def test_sem_fonte(self):
+        self.assertIsNone(self.kind(bind="bop"))
+
+    def test_items_lua_tem_kind_e_bind(self):
+        model = scrape.build({("warrior", "fury"): page()})
+        text = scrape.render_items(model, "2026-12-05")
+        self.assertIn('bind="boe", kind="crafted"', text)  # Lionheart Helm
+
+
 if __name__ == "__main__":
     unittest.main()
