@@ -127,13 +127,31 @@ function Widget:AddLine(text) self.lines[#self.lines + 1] = text end
 function Widget:AddDoubleLine(l, r) self.lines[#self.lines + 1] = l .. " | " .. r end
 function Widget:SetOwner() self.lines = {} end
 function Widget:SetHyperlink(link) self.hyperlink = link end
+function Widget:GetChildren()
+    local frames = {}
+    for _, child in ipairs(self.children or {}) do
+        if child.kind ~= "Texture" and child.kind ~= "FontString" then frames[#frames + 1] = child end
+    end
+    return unpack(frames)
+end
+function Widget:GetLeft() return self.left end
+function Widget:GetRight() return self.right end
+function Widget:GetTop() return self.top end
+function Widget:GetBottom() return self.bottom end
+function Widget:GetEffectiveScale() return 1 end
+function Widget:GetAlpha() return 1 end
+function Widget:GetObjectType() return self.kind end
+function Widget:GetFrameLevel() return self.level or 1 end
+function Widget:SetFrameLevel(level) self.level = level end
 function Widget:CreateTexture() return M.NewWidget(self.state, "Texture", self) end
 function Widget:CreateFontString() return M.NewWidget(self.state, "FontString", self) end
 
 local function Noop() end
 
 function M.NewWidget(state, kind, parent)
-    local w = { state = state, kind = kind, parent = parent, scripts = {}, points = {}, lines = {}, shown = true }
+    local w = { state = state, kind = kind, parent = parent, scripts = {}, points = {}, lines = {}, shown = true,
+        children = {} }
+    if parent and rawget(parent, "children") then table.insert(parent.children, w) end
     if kind == "Frame" or kind == "Button" or kind == "ScrollFrame" or kind == "GameTooltip" then
         w.shown = true
     end

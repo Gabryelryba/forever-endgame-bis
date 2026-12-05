@@ -522,3 +522,11 @@ Na revisão, um item de masmorra (Verek's Loyal Wraps, que não está em nenhuma
 - A linha cinza `Not on the <Spec> list` passa a vir **ligada** (`ns.db.tooltip.showUnlisted = true`), com migração `dbVersion` 3 que a liga para quem já tinha o addon. Quem desligar depois nas configurações continua com ela desligada.
 - O bloco também aparece nos **tooltips de comparação** (`ShoppingTooltip1/2`, `ItemRefShoppingTooltip1/2`, e qualquer tooltip cujo nome contenha `ShoppingTooltip<n>`). Isso reverte a escolha registrada nas notas de `H2.2`.
 
+
+## 2026-12-05 — layout do painel do personagem
+
+Na revisão, a coluna de rótulos do painel aparecia atravessada por ícones grandes de outro frame encostado à direita da janela de personagem, e os rótulos eram cortados ("Shoul"). Mudanças (branch `fix/painel-layout`):
+- **Encaixe:** ao abrir (e de novo 0,2 s e 1 s depois), o painel procura frames visíveis encostados em sequência à direita da janela de personagem: filhos dela, até 3 níveis, e filhos de `UIParent`. Ele se posiciona depois do último. Ignora frames escondidos, transparentes, tooltips, os que ficam dentro da janela, longe dela, fora da altura dela ou com mais de 400 px de largura. Isso desfaz a simplificação da decisão 10.
+- **Nível:** `SetFrameLevel` 20 acima da janela de personagem, para nada atravessar o painel.
+- **Rótulos:** coluna de 62 px e painel de 320 px.
+- **Diagnóstico:** `/febis panel` mostra o deslocamento e os nomes dos frames vizinhos encontrados.

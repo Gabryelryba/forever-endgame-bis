@@ -9,10 +9,11 @@ local C = Theme.colors
 local Panel = {}
 ns.CharacterPanel = Panel
 
-local WIDTH = 300
+local WIDTH = 320
 local TITLE_HEIGHT = 26
-local LABEL_WIDTH = 46
+local LABEL_WIDTH = 62
 local MIN_ROW, MAX_ROW = 26, 32
+local GAP = 2 -- espaço entre a janela de personagem (ou o vizinho) e o painel
 
 local SHORT_LABEL = {
     head = "Head", neck = "Neck", shoulder = "Shoulder", back = "Back", chest = "Chest",
@@ -36,6 +37,91 @@ end
 
 local function SetColor(fs, color)
     fs:SetTextColor(color[1], color[2], color[3])
+end
+
+---------------------------------------------------------------------------
+-- Encaixe: o painel fica depois de outros frames visíveis encostados à
+-- direita da janela de personagem (painéis de outros addons, partes da
+-- própria janela que passam da borda), em vez de ficar por cima deles.
+---------------------------------------------------------------------------
+
+-- Bordas de um frame em coordenadas de tela: left, right, top, bottom (ou nil).
+local function ScreenRect(f)
+    if not (f.GetLeft and f.GetRight and f.GetTop and f.GetBottom) then return nil end
+    local left, right, top, bottom = f:GetLeft(), f:GetRight(), f:GetTop(), f:GetBottom()
+    if not (left and right and top and bottom) then return nil end
+    local scale = (f.GetEffectiveScale and f:GetEffectiveScale()) or 1
+    return left * scale, right * scale, top * scale, bottom * scale
+end
+
+local function IsOurs(f)
+    local p = f
+    while p do
+        if p == frame then return true end
+        p = p.GetParent and p:GetParent() or nil
+    end
+    return ns.UI and ns.UI.Frame and f == ns.UI.Frame()
+end
+
+local function Visible(f)
+    if f.IsVisible and not f:IsVisible() then return false end
+    if f.GetAlpha and (f:GetAlpha() or 1) <= 0.01 then return false end
+    if f.GetObjectType and f:GetObjectType() == "GameTooltip" then return false end
+    return true
+end
+
+-- Frames candidatos: filhos da janela de personagem (até 3 níveis) e filhos de UIParent.
+local function Candidates()
+    local list = {}
+    local function Walk(parent, depth)
+        if depth > 3 or not parent.GetChildren then return end
+        for _, child in ipairs({ parent:GetChildren() }) do
+            list[#list + 1] = child
+            Walk(child, depth + 1)
+        end
+    end
+    Walk(CharacterFrame, 1)
+    if UIParent and UIParent.GetChildren then
+        for _, child in ipairs({ UIParent:GetChildren() }) do list[#list + 1] = child end
+    end
+    return list
+end
+
+-- Distância (em unidades da janela de personagem) entre a borda direita dela
+-- e o fim do último frame visível encostado em sequência do lado direito.
+function Panel.DockOffset()
+    local cfLeft, cfRight, cfTop, cfBottom = ScreenRect(CharacterFrame)
+    if not cfRight then return GAP end
+    local scale = (CharacterFrame.GetEffectiveScale and CharacterFrame:GetEffectiveScale()) or 1
+    local edge = cfRight
+    local candidates = Candidates()
+    Panel.neighbors = {}
+    local moved = true
+    while moved do
+        moved = false
+        for _, f in ipairs(candidates) do
+            if f ~= CharacterFrame and not IsOurs(f) and Visible(f) then
+                local left, right, top, bottom = ScreenRect(f)
+                -- Começa perto da borda atual, termina depois dela, e divide altura com a janela.
+                -- Frames muito largos (fundos de tela, barras) não contam: empurrariam o painel para fora.
+                if left and right - left <= 400 * scale
+                    and left >= cfRight - 60 * scale and left <= edge + 6 * scale and right > edge + 1
+                    and bottom < cfTop and top > cfBottom then
+                    edge = right
+                    moved = true
+                    local name = f.GetName and f:GetName()
+                    Panel.neighbors[#Panel.neighbors + 1] = name or "(unnamed frame)"
+                end
+            end
+        end
+    end
+    return (edge - cfRight) / scale + GAP
+end
+
+function Panel.Dock()
+    if not frame then return end
+    frame:ClearAllPoints()
+    frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", Panel.DockOffset(), 0)
 end
 
 -- Posição do equipado no slot: texto e cor.
@@ -96,7 +182,11 @@ end
 local function Create()
     frame = CreateFrame("Frame", "ForeverEndgameBiSCharacterPanel", CharacterFrame)
     frame:SetWidth(WIDTH)
-    frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 2, 0)
+    frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", GAP, 0)
+    -- Acima dos outros filhos da janela de personagem, para nada atravessar o painel.
+    if frame.SetFrameLevel and CharacterFrame.GetFrameLevel then
+        frame:SetFrameLevel((CharacterFrame:GetFrameLevel() or 0) + 20)
+    end
     frame:EnableMouse(true)
     frame.bg = W.Fill(frame, C.window)
     W.Border(frame, C.border)
@@ -178,6 +268,7 @@ function Panel.Update()
     if open and Enabled() and not dismissed then
         if not frame then Create() end
         frame:Show()
+        Panel.Dock()
         Panel.Refresh()
     elseif frame then
         frame:Hide()
@@ -187,6 +278,11 @@ end
 local function OnCharacterShow()
     dismissed = false
     Panel.Update()
+    -- Painéis de outros addons às vezes aparecem um instante depois: encaixa de novo.
+    if C_Timer and C_Timer.After then
+        C_Timer.After(0.2, Panel.Dock)
+        C_Timer.After(1, Panel.Dock)
+    end
 end
 
 local hooked = false
@@ -210,6 +306,18 @@ local function RefreshSoon()
 end
 
 ns.On("READY", Panel.Hook)
+
+-- /febis panel: mostra quais frames vizinhos o painel encontrou ao se encaixar.
+ns.Commands.Register("panel", function()
+    if not frame then
+        ns.Print("panel not created yet: open the Character window first.")
+        return
+    end
+    Panel.Dock()
+    local list = Panel.neighbors or {}
+    ns.Printf("panel offset %.0f; neighbors on the right: %s", Panel.DockOffset(),
+        #list > 0 and table.concat(list, ", ") or "none")
+end)
 ns.On("GEAR_CHANGED", Panel.Refresh)
 ns.On("SPEC_CHANGED", Panel.Refresh)
 ns.On("SETTINGS_CHANGED", Panel.Update)
