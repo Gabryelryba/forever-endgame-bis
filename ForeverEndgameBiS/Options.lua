@@ -67,10 +67,17 @@ local function Build()
     end)
     bagMarks:SetPoint("TOPLEFT", showHeader, "BOTTOMLEFT", 0, -8)
 
+    local characterPanel = W.Checkbox(panel, "Panel beside the Character window", function(checked)
+        ns.db.characterPanel = checked
+        Changed()
+    end)
+    characterPanel:SetPoint("TOPLEFT", bagMarks, "BOTTOMLEFT", 0, -6)
+    characterPanel:SetWidth(420)
+
     local minimap = W.Checkbox(panel, "Minimap button", function(checked)
         ns.Minimap.SetHidden(not checked)
     end)
-    minimap:SetPoint("TOPLEFT", bagMarks, "BOTTOMLEFT", 0, -6)
+    minimap:SetPoint("TOPLEFT", characterPanel, "BOTTOMLEFT", 0, -6)
 
     local unlisted = W.Checkbox(panel, "Tooltip: note endgame items that are not on your list", function(checked)
         ns.db.tooltip.showUnlisted = checked
@@ -87,7 +94,7 @@ local function Build()
     otherSpecs:SetWidth(420)
 
     panel.controls = {
-        spec = spec, bagMarks = bagMarks, minimap = minimap,
+        spec = spec, bagMarks = bagMarks, characterPanel = characterPanel, minimap = minimap,
         unlisted = unlisted, otherSpecs = otherSpecs,
     }
     panel:SetScript("OnShow", Options.Refresh)
@@ -115,6 +122,7 @@ function Options.Refresh()
     c.spec:SetItems(items)
     c.spec:SetValue(p.source == "override" and p.spec or AUTO)
     c.bagMarks:SetChecked(ns.db.bagMarks)
+    c.characterPanel:SetChecked(ns.db.characterPanel ~= false)
     c.minimap:SetChecked(not ns.db.minimap.hide)
     c.unlisted:SetChecked(ns.db.tooltip.showUnlisted)
     c.otherSpecs:SetChecked(ns.db.tooltip.showOtherSpecs)

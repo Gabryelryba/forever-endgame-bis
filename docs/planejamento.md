@@ -44,11 +44,11 @@ Ao mudar o status de um card, atualize o ícone na sub-tarefa e a tabela abaixo.
 | `H5.1.1` | README completo | 🔍 | PR do `H5.1` | screenshots depois da revisão em jogo |
 | `H5.1.2` | CI e release por tag | 🔍 | PR do `H5.1` | tag `v0.1.0` só depois da revisão em jogo |
 | `H5.1.3` | Checklist de validação em jogo | 🔍 | PR do `H5.1` | ⏳ preencher na revisão |
-| `H6.1.1` – `H6.1.2` | Ranking combinado Full + Realistic | ⬜ | | ⏳ |
-| `H6.2.1` – `H6.2.2` | Remover alternância, marcar Realistic | ⬜ | | ⏳ |
-| `H7.1.1` – `H7.1.2` | Classificação de fonte no scraper | ⬜ | | ➖ |
-| `H7.2.1` – `H7.2.2` | Etiquetas na janela e no tooltip | ⬜ | | ⏳ |
-| `H8.1.1` – `H8.1.3` | Painel ao lado da janela de personagem | ⬜ | | ⏳ |
+| `H6.1.1` – `H6.1.2` | Ranking combinado Full + Realistic | ✅ | [#14](https://github.com/Gabryelryba/forever-endgame-bis/pull/14) | ⏳ |
+| `H6.2.1` – `H6.2.2` | Remover alternância, marcar Realistic | ✅ | [#14](https://github.com/Gabryelryba/forever-endgame-bis/pull/14) | ⏳ |
+| `H7.1.1` – `H7.1.2` | Classificação de fonte no scraper | ✅ | [#15](https://github.com/Gabryelryba/forever-endgame-bis/pull/15) | ➖ |
+| `H7.2.1` – `H7.2.2` | Etiquetas na janela e no tooltip | ✅ | [#15](https://github.com/Gabryelryba/forever-endgame-bis/pull/15) | ⏳ |
+| `H8.1.1` – `H8.1.3` | Painel ao lado da janela de personagem | ✅ | [#16](https://github.com/Gabryelryba/forever-endgame-bis/pull/16) | ⏳ |
 
 ## Decisões tomadas
 
@@ -492,16 +492,22 @@ E6 vem primeiro porque muda o ranking que a janela, o tooltip, as setas e o pain
 
 ### H8.1 — Painel do personagem
 
-1. ⬜ `H8.1.1` **[Addon] `CharacterPanel.lua`: painel com o equipado e o melhor item**
+1. ✅ `H8.1.1` **[Addon] `CharacterPanel.lua`: painel com o equipado e o melhor item**
    - Frame filho de `CharacterFrame`, ancorado em `TOPLEFT` → `TOPRIGHT` da janela, com a altura dela, usando o `Theme`/`Widgets` do addon. Aparece e some com `CharacterFrame` (`HookScript` em `OnShow`/`OnHide`); o botão de fechar esconde até a próxima abertura.
    - Uma linha por slot (`ns.SLOTS`): rótulo, ícone e nome do equipado, posição à direita (`BiS` em dourado, `#N` em amarelo, `Not listed` / `Empty` em vermelho) e, quando o equipado não é o 1º da lista do slot, uma segunda linha `Best: <item>`.
    - Usa a lista combinada de `E6` (`Ranking.Slot` e `Ranking.Compare`) para a spec do personagem.
    - **Aceite:** com a janela de personagem aberta, o painel lista os 17 slots com a posição certa.
-2. ⬜ `H8.1.2` **[Addon] Interações e atualização**
+2. ✅ `H8.1.2` **[Addon] Interações e atualização**
    - Hover numa linha mostra o tooltip do item equipado (ou do melhor, na 2ª linha). Clique abre a janela principal com o slot expandido e rolado até ele (`ns.UI.FocusSlot(slot)`, novo).
    - Atualiza em `GEAR_CHANGED`, `SPEC_CHANGED`, `ITEM_LOADED` (agrupado) e `SETTINGS_CHANGED`.
    - **Aceite:** trocar um item com o painel aberto atualiza a linha; clicar numa linha abre a janela no slot certo.
-3. ⬜ `H8.1.3` **[Addon] Opção e testes do painel**
+3. ✅ `H8.1.3` **[Addon] Opção e testes do painel**
    - `ns.db.characterPanel` (padrão `true`) e a opção "Panel beside the Character window" em `Options.lua`.
    - `tests/test_character_panel.lua` com um `CharacterFrame` falso: abre/fecha junto, conteúdo das linhas, clique chama `FocusSlot`, opção desligada esconde. Atualizar `docs/validacao.md`.
    - **Aceite:** testes verdes.
+
+**Notas de execução (H8.1):**
+- `CharacterPanel.lua`: o painel é filho de `CharacterFrame`, ancorado à direita dele, e criado na primeira abertura. A altura das linhas se ajusta à altura da janela de personagem (26 a 32 px).
+- A linha `Best:` aparece só quando o 1º da lista do slot é de fato upgrade sobre o equipado (`Ranking.Compare`), o que também resolve anéis e trinkets.
+- Shift+clique numa linha linka o item equipado no chat; clique simples chama `ns.UI.FocusSlot(slot)`, que abre a janela na spec do personagem, expande o slot e rola até ele.
+- Opção `ns.db.characterPanel` (padrão `true`) com checkbox nas configurações. Sem etiqueta de fonte no painel, conforme decisão 9.

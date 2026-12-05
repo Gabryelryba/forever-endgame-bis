@@ -31,3 +31,4 @@ UIControls.lua
 Minimap.lua
 Options.lua
 BagMarks.lua
+CharacterPanel.lua

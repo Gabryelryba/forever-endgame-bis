@@ -14,6 +14,7 @@ local TEST_FILES = {
     "tests/test_access.lua",
     "tests/test_options.lua",
     "tests/test_bagmarks.lua",
+    "tests/test_character_panel.lua",
 }
 
 local passed, failed = 0, 0

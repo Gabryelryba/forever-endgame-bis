@@ -9,6 +9,7 @@ Addon de **WoW Forever** que mostra, dentro do jogo, quais itens de endgame (ní
 - **Qualquer classe e spec**: as 30 specs do site, escolhidas nos seletores do topo da janela.
 - **Tooltip**: em qualquer item da lista da sua spec aparece a posição dele (`Best in slot` ou `#3 of 10 · -2.0%`) e se ele está acima ou abaixo do item que você usa (`Upgrade over Eye of Rend (+0.5%)`).
 - **Lista única**: os itens da lista Full do site vêm primeiro e, depois, os que só existem na Realistic (que deixa de fora épicos e BoE de world drop), marcados como `Realistic`.
+- **Painel ao lado da janela de personagem** (tecla C): para cada slot, o item equipado com a posição dele (`BiS`, `#N`, `Not listed`, `Empty`) e o melhor item da lista quando há algo melhor. Clicar numa linha abre a janela no slot.
 - **Setas de upgrade nas bolsas** padrão do jogo.
 - **Botão no minimapa**, entrada no compartimento de addons e atalho de teclado.
 

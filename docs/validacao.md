@@ -74,6 +74,17 @@ Personagens sugeridos: **Warrior Fury**, **Druid Feral** e **Priest** (ou outro 
 - [ ] "Tooltip: note endgame items that are not on your list" mostra `Not on the <Spec> list`.
 - [ ] "Tooltip: show the item's rank for your other specs" mostra as outras specs.
 
+## 8. Painel do personagem (`H8.1`)
+
+- [ ] Abrir a janela de personagem (C) mostra o painel encostado à direita, com o título `Endgame BiS · <Spec>`.
+- [ ] Cada slot mostra o item equipado e a posição (`BiS` dourado, `#N` amarelo, `Not listed` / `Empty` vermelho); `Best: <item>` aparece só quando há upgrade.
+- [ ] Hover mostra o tooltip do item equipado (ou do melhor, se o slot está vazio).
+- [ ] Clicar numa linha abre a janela principal com o slot expandido e visível.
+- [ ] Trocar um item com o painel aberto atualiza a linha.
+- [ ] O `x` fecha o painel até a próxima abertura da janela de personagem.
+- [ ] Desligar "Panel beside the Character window" nas configurações esconde na hora.
+- [ ] Abrir o livro de magias/talentos ou o painel de outro addon ao lado: anotar se sobrepõe o painel (o painel não se reposiciona sozinho).
+
 ## Resultado
 
 | Seção | Resultado | Observações |
@@ -85,3 +96,4 @@ Personagens sugeridos: **Warrior Fury**, **Druid Feral** e **Priest** (ou outro 
 | 5. Minimapa, comandos e atalho | | |
 | 6. Setas nas bolsas | | |
 | 7. Configurações | | |
+| 8. Painel do personagem | | |
