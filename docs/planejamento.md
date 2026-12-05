@@ -471,15 +471,20 @@ E6 vem primeiro porque muda o ranking que a janela, o tooltip, as setas e o pain
 
 ### H7.2 — Etiquetas na janela e no tooltip
 
-1. ⬜ `H7.2.1` **[Addon] `Sources.lua`: rótulos e cores**
+1. ✅ `H7.2.1` **[Addon] `Sources.lua`: rótulos e cores**
    - `ns.Sources.LABEL[kind]`, `ns.Sources.COLOR[kind]` e `ns.Sources.Tag(id)` → texto colorido (ex.: `|cff...Dungeon|r`), ou `""` sem fonte.
    - Cores próprias e distintas por tipo, combinando com o `Theme.lua`.
    - **Aceite:** coberto pelos testes da sub-tarefa 2.
-2. ⬜ `H7.2.2` **[Addon] Etiqueta na janela e no tooltip**
+2. ✅ `H7.2.2` **[Addon] Etiqueta na janela e no tooltip**
    - `UI.lua`: a linha do BiS mostra `<Tag> · <fonte>` na segunda linha; as alternativas mostram a etiqueta antes da posição à direita.
    - `Tooltip.lua`: a linha de posição ganha a etiqueta (`#3 of 12 · -2.0% · Dungeon`).
    - Testes em `test_ui.lua` e `test_tooltip.lua`.
    - **Aceite:** item de quest mostra `Quest` na janela e no tooltip; item sem fonte não mostra etiqueta.
+
+**Notas de execução (H7.2):**
+- `Sources.lua` com cores próprias por tipo; `ns.Sources.Tag(id)` lê `ns.Items[id].kind`.
+- Janela: a 2ª linha do BiS mostra `<Etiqueta> · <fonte>`; nas alternativas a etiqueta vai depois do nome, para não apertar a coluna de posição.
+- Tooltip: a etiqueta entra só na linha de posição do item, não nas linhas de outras specs.
 
 ## Épico 8 — Painel ao lado da janela de personagem
 

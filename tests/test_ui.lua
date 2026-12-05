@@ -1,6 +1,6 @@
 local stubs = require("wow_stubs")
 
-local MODULES = { "Player", "Equipped", "Ranking", "Tooltip", "Commands", "Theme", "Widgets", "UI", "UIControls" }
+local MODULES = { "Player", "Equipped", "Ranking", "Tooltip", "Commands", "Theme", "Sources", "Widgets", "UI", "UIControls" }
 
 local function Equal(actual, expected, label)
     if actual ~= expected then
@@ -91,8 +91,8 @@ local function StartList(opts)
         { class = "MAGE", specs = { { key = "frost", name = "Frost" } } },
     }
     ns.Items = {
-        [100] = { name = "Lionheart Helm", source = "Blacksmithing", sourceType = "Crafted" },
-        [101] = { name = "Premier Helm", source = "Honor Vendor" },
+        [100] = { name = "Lionheart Helm", source = "Blacksmithing", sourceType = "Crafted", kind = "crafted" },
+        [101] = { name = "Premier Helm", source = "Honor Vendor", kind = "pvp" },
         [102] = { name = "Fury Visor" }, [110] = { name = "Mark of Fordring" },
         [200] = { name = "Don Julio's Band" }, [202] = { name = "Ring B" },
         [500] = { name = "Frost Hat" }, [501] = { name = "Frost Hat 2" },
@@ -121,7 +121,9 @@ T["uma linha por slot com o 1º da lista ordenada"] = function()
     Equal(#rows, 3, "slots com lista")
     Equal(rows[1].itemId, 101, "head: Premier (+1.5%) em 1º")
     assert(rows[1].label:GetText():find("Head", 1, true), rows[1].label:GetText())
-    Equal(rows[1].sub:GetText(), "Honor Vendor", "fonte")
+    local sub = rows[1].sub:GetText()
+    assert(sub:find("PvP|r · Honor Vendor", 1, true), "etiqueta e fonte: " .. sub)
+    Equal(rows[2].sub:GetText(), "", "sem fonte nem etiqueta")
     Equal(rows[1].enchant:GetText(), "Arcanum of Rapidity", "encantamento")
     Equal(rows[3].label:GetText(), "+ Finger 1", "finger1 expansível")
 end
@@ -143,6 +145,7 @@ T["clique expande as alternativas com posição e delta"] = function()
     local alts = Rows(state, 22)
     Equal(#alts, 2, "alternativas")
     Equal(alts[1].right:GetText(), "#2", "BiS do site, delta 0")
+    assert(alts[1].name:GetText():find("Crafted|r", 1, true), "etiqueta na alternativa: " .. alts[1].name:GetText())
     Equal(alts[2].right:GetText(), "#3 · -1.5%", "delta")
     Equal(alts[2].worn.shown, true, "equipado destacado")
     stubs.Click(Rows(state, 38)[1])

@@ -24,6 +24,7 @@ Ranking.lua
 Tooltip.lua
 Commands.lua
 Theme.lua
+Sources.lua
 Widgets.lua
 UI.lua
 UIControls.lua
